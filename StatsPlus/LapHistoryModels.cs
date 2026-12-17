@@ -28,6 +28,8 @@ namespace StatsPlus
 
         public string CarModelDisplay { get; set; } = string.Empty;
 
+        public string CarClass { get; set; } = string.Empty;
+
         public string TrackName { get; set; } = string.Empty;
 
         public string TrackNameWithConfig { get; set; } = string.Empty;
@@ -56,6 +58,8 @@ namespace StatsPlus
         public string CarModel { get; set; } = string.Empty;
 
         public string CarModelDisplay { get; set; } = string.Empty;
+
+        public string CarClass { get; set; } = string.Empty;
 
         public string TrackName { get; set; } = string.Empty;
 

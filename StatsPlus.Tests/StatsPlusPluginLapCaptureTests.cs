@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using GameReaderCommon;
+using LiteDB;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SimHub.Plugins;
 
@@ -29,6 +30,61 @@ namespace StatsPlus.Tests
             {
                 Directory.Delete(_tempDirectory, recursive: true);
             }
+        }
+
+        [TestMethod]
+        public void DataUpdate_StoresLatestKnownCarClassBeforeAnyLapIsRecorded()
+        {
+            var plugin = CreateInitializedPlugin();
+            var pluginManager = _pluginManager;
+            plugin.Settings.RecordLeMansUltimate = false;
+            string databasePath = Path.Combine(_tempDirectory, "PluginsData", "StatsPlus", "StatsPlus.laps.ldb");
+
+            SendUpdate(plugin, pluginManager, 0, 0, 0.0, 0.0, trackName: "", trackNameWithConfig: "", carClass: "Hypercar");
+            Assert.AreEqual("Hypercar", ReadStoredCarClass(databasePath));
+
+            SendUpdate(plugin, pluginManager, 0, 0, 0.0, 0.0, carClass: " ");
+            Assert.AreEqual("Hypercar", ReadStoredCarClass(databasePath));
+
+            SendUpdate(plugin, pluginManager, 0, 0, 0.0, 0.0, carClass: "Unknown class");
+            Assert.AreEqual("Hypercar", ReadStoredCarClass(databasePath));
+
+            SendUpdate(plugin, pluginManager, 0, 0, 0.0, 0.0, carClass: "LMH");
+            Assert.AreEqual("LMH", ReadStoredCarClass(databasePath));
+        }
+
+        [TestMethod]
+        public void DataUpdate_RecordsLapWhenCarClassStorageFails()
+        {
+            var plugin = CreateInitializedPlugin();
+            var pluginManager = _pluginManager;
+            plugin.Settings.EnableDebugLogging = true;
+            plugin.Settings.GameDebugLogging["lmu"] = true;
+            string storagePath = Path.Combine(_tempDirectory, "PluginsData", "StatsPlus");
+
+            using (var database = new LiteDatabase(Path.Combine(storagePath, "StatsPlus.laps.ldb")))
+            {
+                // Force an observation write to fail while leaving lap storage available.
+                var cars = database.GetCollection<CarDocument>("cars");
+                cars.EnsureIndex(car => car.CarClass, unique: true);
+                cars.Insert(new CarDocument
+                {
+                    GameName = "LMU",
+                    NormalizedGameName = "lmu",
+                    CarModel = "Toyota GR010 Hybrid",
+                    NormalizedModelName = "TOYOTA GR010 HYBRID",
+                    CarClass = "Hypercar"
+                });
+            }
+
+            SendUpdate(plugin, pluginManager, 0, 0, 0.0, 0.0);
+            SendUpdate(plugin, pluginManager, 0, 1, 0.0, 90.0, carClass: "Hypercar");
+            SendUpdate(plugin, pluginManager, 1, 1, 90.0, 90.0, carClass: "Hypercar");
+
+            Assert.AreEqual(1, plugin.GameHistoryTabs.Sum(tab => tab.Tracks.Sum(track => track.LapCount)));
+            Assert.IsTrue(plugin.IsTelemetryActive);
+            string[] diagnostics = File.ReadAllLines(Path.Combine(storagePath, "StatsPlus.diagnostics.lmu.log"));
+            Assert.AreEqual(1, diagnostics.Count(line => line.Contains("CAR OBSERVATION FAILED")));
         }
 
         [TestMethod]
@@ -267,6 +323,19 @@ namespace StatsPlus.Tests
             StringAssert.Contains(log, "lap=1");
         }
 
+        private static string ReadStoredCarClass(string databasePath)
+        {
+            using (var database = new LiteDatabase(databasePath))
+            {
+                Assert.AreEqual(0, database.GetCollection<LapDocument>("laps").Count());
+                var cars = database.GetCollection<CarDocument>("cars").FindAll().ToArray();
+                Assert.AreEqual(1, cars.Length, "Expected an observed car in storage before any lap was recorded.");
+                Assert.AreEqual("LMU", cars[0].GameName);
+                Assert.AreEqual("Ferrari 499P", cars[0].CarModel);
+                return cars[0].CarClass;
+            }
+        }
+
         private static void SendUpdate(
             StatsPlusPlugin plugin,
             PluginManager pluginManager,
@@ -280,7 +349,8 @@ namespace StatsPlus.Tests
             string gameName = "LMU",
             string carModel = "Ferrari 499P",
             string trackName = "Le Mans",
-            string trackNameWithConfig = "Le Mans - 24h")
+            string trackNameWithConfig = "Le Mans - 24h",
+            string carClass = "")
         {
             var gameData = new GameData
             {
@@ -290,6 +360,7 @@ namespace StatsPlus.Tests
                 NewData = CreateStatusData(newCompletedLaps, newLastLapSeconds, newSector1Seconds, newSector2Seconds, carModel, trackName, trackNameWithConfig)
             };
 
+            gameData.NewData.CarClass = carClass;
             plugin.DataUpdate(pluginManager, ref gameData);
         }
 

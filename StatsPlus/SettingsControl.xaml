@@ -143,6 +143,7 @@
                                               SelectedItem="{Binding DataContext.SelectedTrackSummary, ElementName=Root, Mode=TwoWay}">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Car" Binding="{Binding CarModelDisplay}" Width="1.2*" />
+                                            <DataGridTextColumn Header="Car Class" Binding="{Binding CarClass}" Width="100" />
                                             <DataGridTextColumn Header="Circuit Name" Binding="{Binding CircuitNameDisplay}" Width="1.4*" />
                                             <DataGridTextColumn Header="Circuit Layout" Binding="{Binding CircuitLayoutDisplay}" Width="1.4*" />
                                             <DataGridTextColumn Header="Laps" Binding="{Binding LapCount}" Width="60" />

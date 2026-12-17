@@ -18,6 +18,7 @@ namespace GameReaderCommon
     public abstract class StatusDataBase
     {
         public string CarModel { get; set; } = string.Empty;
+        public string CarClass { get; set; } = string.Empty;
 
         public int CompletedLaps { get; set; }
 

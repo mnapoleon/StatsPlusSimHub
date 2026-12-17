@@ -20,10 +20,10 @@ namespace StatsPlus.Tests
             Version simHubLoggingVersion = references.Single(reference => reference.Name == "SimHub.Logging").Version;
             Version log4NetVersion = references.Single(reference => reference.Name == "log4net").Version;
 
-            Assert.AreEqual(new Version(1, 0, 9735, 26972), simHubPluginsVersion);
+            Assert.AreEqual(new Version(1, 0, 0, 0), simHubPluginsVersion);
             Assert.AreEqual(new Version(1, 0, 0, 0), gameReaderCommonVersion);
             Assert.AreEqual(new Version(1, 0, 0, 0), simHubLoggingVersion);
-            Assert.AreEqual(new Version(2, 0, 15, 0), log4NetVersion);
+            Assert.AreEqual(new Version(3, 6, 0, 0), log4NetVersion);
         }
 
         [TestMethod]

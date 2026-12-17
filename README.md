@@ -22,10 +22,11 @@ SQLite is no longer part of the runtime plugin. It exists only in `StatsPlus.Mig
 
 ## LiteDB Shape
 
-The LiteDB store uses two collections:
+The runtime LiteDB store uses three collections:
 
 - `trackHistories`
 - `laps`
+- `cars`
 
 `trackHistories` contains one document per game/car/track variation. It stores normalized identity fields for lookups and original/display fields for UI text.
 
@@ -51,6 +52,8 @@ Stored-history UI rows resolve the raw `TrackNameWithConfig` into display-orient
 - `CircuitNameDisplay` and `CircuitLayoutDisplay` mirror Affinity's track display columns.
 - `CarModelDisplay` keeps a display-friendly car label when available.
 
+`cars` stores the latest known class for each game and car model. The **Car Class** column in Stored History uses that value, including for laps recorded before class tracking was added. It stays blank until StatsPlus sees valid class telemetry for that car. Missing or placeholder values leave the last known class in place. When a car is seen again with a valid class, its existing history reflects the class the next time History is loaded or refreshed.
+
 Raw `GameName`, `CarModel`, and `TrackNameWithConfig` remain the lookup identity for lap rows and personal-best properties. Display fields are intentionally fuzzy search targets. An Affinity-style track search should match `TrackNameWithConfigDisplay`, `CircuitNameDisplay`, and `CircuitLayoutDisplay` together. Future exact filters should query raw `GameName`, `CarModel`, `RawTrackName`, and `TrackNameWithConfig`; if exact layout filtering is needed, add a separate transient raw layout key then instead of treating `CircuitLayoutDisplay` as a durable identity.
 
 `laps` contains one document per recorded lap.
@@ -72,24 +75,11 @@ Laps are not embedded inside `trackHistories`; they are separate documents so va
 
 ## SimHub LiteDB Compatibility
 
-SimHub v9.11.21 ships with `LiteDB.dll` assembly version `4.1.4.0`, and its built-in Statistics/Lap History plugin depends on that version.
+Current SimHub installations ship LiteDB 5.0.18 and log4net 3.6.0. StatsPlus targets those assembly versions and requires a compatible SimHub installation. Older SimHub versions using LiteDB 4 need an older StatsPlus build.
 
-StatsPlus must therefore target LiteDB `4.1.4` at runtime. Do not copy LiteDB `5.x` into the SimHub root folder. Doing so breaks SimHub's built-in Statistics plugin with an error like:
+When StatsPlus first opens a LiteDB 4 history, it upgrades a temporary copy and replaces the original only after conversion succeeds. The original remains alongside the database as `StatsPlus.laps.ldb.v4.bak`; if that name is already used, a unique backup name is selected. Keep this backup if you might return to an older SimHub version.
 
-```text
-Could not load file or assembly 'LiteDB, Version=4.1.4.0'
-at SimHub.Plugins.DataPlugins.PersistantTracker.HistoryModel.RefreshSessions()
-```
-
-The `StatsPlus.csproj` deploy target now excludes these files from copy-to-SimHub:
-
-- `LiteDB.dll`
-- `System.Buffers.dll`
-
-That keeps SimHub's shared dependencies intact while still copying the updated `StatsPlus.dll`.
-
-Because LiteDB `4.1.4` is old, NuGet reports a known vulnerability warning (`NU1904`). In this plugin-hosted setup, matching SimHub's in-process assembly is currently the safer practical choice. Upgrading runtime LiteDB would require isolating the assembly from SimHub's root load context or changing SimHub's own dependency set, both of which are riskier.
-
+The deploy target excludes `LiteDB.dll`, `System.Buffers.dll`, `log4net.dll` and other shared dependencies so it does not overwrite SimHub's copies.
 ## UTC Timestamp Lesson
 
 LiteDB 4 can round-trip `DateTime` through local time. To keep session dates stable, StatsPlus stores UTC timestamps as ticks in LiteDB while exposing `DateTime` properties in code.
@@ -136,7 +126,7 @@ The migration utility:
 - Leaves the source SQLite database untouched.
 - Refuses to overwrite an existing target unless `--overwrite` is supplied.
 
-Important: regenerate the `.ldb` with the current migration utility if an older test run created it with LiteDB 5. The runtime plugin now uses SimHub-compatible LiteDB 4.1.4.
+The current migration utility writes LiteDB 5 history.
 
 ## Build And Deploy
 

@@ -3,6 +3,16 @@ using LiteDB;
 
 namespace StatsPlus
 {
+    public sealed class CarDocument
+    {
+        public long Id { get; set; }
+        public string GameName { get; set; } = string.Empty;
+        public string NormalizedGameName { get; set; } = string.Empty;
+        public string CarModel { get; set; } = string.Empty;
+        public string NormalizedModelName { get; set; } = string.Empty;
+        public string CarClass { get; set; } = string.Empty;
+    }
+
     public sealed class TrackHistoryDocument
     {
         public long Id { get; set; }
