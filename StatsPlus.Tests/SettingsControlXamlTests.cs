@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace StatsPlus.Tests
@@ -7,6 +9,21 @@ namespace StatsPlus.Tests
     [TestClass]
     public class SettingsControlXamlTests
     {
+        [TestMethod]
+        public void StoredHistoryGrid_ShowsCarClassNextToCar()
+        {
+            XDocument xaml = XDocument.Load(FindSettingsControlXamlPath());
+            XNamespace wpf = xaml.Root.Name.Namespace;
+            XElement historyGrid = xaml.Descendants(wpf + "DataGrid")
+                .Single(grid => (string)grid.Attribute("ItemsSource") == "{Binding FilteredTracks}");
+            XElement carColumn = historyGrid.Element(wpf + "DataGrid.Columns").Elements()
+                .Single(column => (string)column.Attribute("Binding") == "{Binding CarModelDisplay}");
+            XElement classColumn = carColumn.ElementsAfterSelf().FirstOrDefault();
+
+            Assert.AreEqual("Car Class", (string)classColumn?.Attribute("Header"));
+            Assert.AreEqual("{Binding CarClass}", (string)classColumn?.Attribute("Binding"));
+        }
+
         [TestMethod]
         public void StoredHistoryGrid_UsesCircuitNameAndLayoutColumns()
         {

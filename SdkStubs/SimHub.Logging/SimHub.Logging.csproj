@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="log4net" Version="2.0.15">
+    <PackageReference Include="log4net" Version="3.6.0">
       <!-- Match the log4net assembly identity exposed by SimHub.Logging.Current. -->
       <NoWarn>NU1902</NoWarn>
     </PackageReference>

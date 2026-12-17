@@ -118,8 +118,8 @@ FROM laps;";
             using (var target = new LiteDatabase(temporaryPath, CreateMapper()))
             {
                 source.Open();
-                LiteCollection<TrackHistoryDocument> trackHistories = target.GetCollection<TrackHistoryDocument>(TrackHistoriesCollectionName);
-                LiteCollection<LapDocument> laps = target.GetCollection<LapDocument>(LapsCollectionName);
+                ILiteCollection<TrackHistoryDocument> trackHistories = target.GetCollection<TrackHistoryDocument>(TrackHistoriesCollectionName);
+                ILiteCollection<LapDocument> laps = target.GetCollection<LapDocument>(LapsCollectionName);
 
                 using (var command = new SQLiteCommand(TrackContextsQuery, source))
                 using (SQLiteDataReader reader = command.ExecuteReader())

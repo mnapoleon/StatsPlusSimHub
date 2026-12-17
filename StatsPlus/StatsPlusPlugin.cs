@@ -29,6 +29,7 @@ namespace StatsPlus
         private static readonly string Version = ResolvePluginVersion();
 
         private bool _hasLoggedDataError;
+        private bool _hasLoggedCarObservationError;
         private string _settingsPath = string.Empty;
         private string _databasePath = string.Empty;
         private string _diagnosticLogPath = string.Empty;
@@ -443,8 +444,11 @@ namespace StatsPlus
                     IsTelemetryActive = false;
                     ClearLiveTelemetryProperties(pluginManager);
                     _hasLoggedDataError = false;
+                    _hasLoggedCarObservationError = false;
                     return;
                 }
+
+                ObserveCar(data);
 
                 if (string.IsNullOrWhiteSpace(data.GameName)
                     || string.IsNullOrWhiteSpace(data.NewData.CarModel)
@@ -556,6 +560,25 @@ namespace StatsPlus
         }
 
         private bool HasLapRepository => _liteDbRepository != null;
+
+        private void ObserveCar(GameData data)
+        {
+            try
+            {
+                _liteDbRepository?.ObserveCar(data.GameName, data.NewData.CarModel, data.NewData.CarClass);
+            }
+            catch (Exception ex)
+            {
+                if (_hasLoggedCarObservationError)
+                {
+                    return;
+                }
+
+                _hasLoggedCarObservationError = true;
+                SimHub.Logging.Current.Warn($"StatsPlus - Failed to store car class: {ex.Message}");
+                WriteDiagnosticLog(data.GameName, "CAR OBSERVATION FAILED", ex.Message);
+            }
+        }
 
         internal static string GetStatsPlusStorageRoot(string commonStorageRoot)
         {
@@ -983,7 +1006,7 @@ namespace StatsPlus
             LastSector3Seconds = 0.0;
             AllTimeBestLapSeconds = 0.0;
             OnPropertyChanged(nameof(AllTimeBestLapSeconds));
-            DataStatus = "Cleared all stored lap data";
+            DataStatus = "Cleared all stored data";
 
             SelectedLap = null;
             SelectedTrackSummary = null;

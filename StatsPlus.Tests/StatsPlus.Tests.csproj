@@ -11,11 +11,12 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.6.2" />
     <PackageReference Include="MSTest.TestFramework" Version="3.6.2" />
-    <PackageReference Include="LiteDB" Version="4.1.4" />
+    <PackageReference Include="LiteDB" Version="5.0.18" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Fixtures\litedb4-history.ldb" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\StatsPlus\StatsPlus.csproj" SetConfiguration="Configuration=Test" />
     <ProjectReference Include="..\StatsPlus.Migration\StatsPlus.Migration.csproj" />
     <ProjectReference Include="..\SdkStubs\GameReaderCommon\GameReaderCommon.csproj" />
