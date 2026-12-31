@@ -217,15 +217,20 @@ namespace StatsPlus
 
         public Brush StatusSectionForeground => IsTelemetryActive ? Brushes.LimeGreen : Brushes.Red;
 
-        public string PluginVersionDisplay
+        public string PluginVersionDisplay => FormatPluginVersion(Version);
+
+        internal static string FormatPluginVersion(string version)
         {
-            get
+            string displayVersion = version.Split('+')[0];
+            if (displayVersion.Contains("-beta."))
             {
-                string versionCore = Version.Split('+')[0].Split('-')[0];
-                return System.Version.TryParse(versionCore, out System.Version parsedVersion)
-                    ? $"{parsedVersion.Major}.{parsedVersion.Minor}.{parsedVersion.Build}"
-                    : versionCore;
+                return displayVersion;
             }
+
+            string versionCore = displayVersion.Split('-')[0];
+            return System.Version.TryParse(versionCore, out System.Version parsedVersion)
+                ? $"{parsedVersion.Major}.{parsedVersion.Minor}.{parsedVersion.Build}"
+                : versionCore;
         }
 
         public bool IsTelemetryActive

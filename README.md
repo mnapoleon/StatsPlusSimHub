@@ -128,6 +128,15 @@ The migration utility:
 
 The current migration utility writes LiteDB 5 history.
 
+## GitHub Actions
+
+- **CI** restores, builds and tests the solution on pull requests and pushes to `main`. It also builds and checks the release ZIP.
+- **PR Title** checks for a `major:`, `minor:` or `patch:` prefix.
+- **Beta Package** runs manually. Choose a ref and a version bump, then download the Actions artifact containing the ZIP and its SHA-256 checksum. This creates no tag or release. A package named `StatsPlus-v1.2.3-beta.42.zip` shows `1.2.3-beta.42` in Settings and `StatsPlus.Version`.
+- **Release** runs manually and publishes the stable ZIP and checksum with release notes. Both manual workflows reuse the version if the selected commit already has a stable version tag. Otherwise they apply the selected bump to the latest stable tag.
+
+All three builds use [New-StatsPlusPackage.ps1](.github/scripts/New-StatsPlusPackage.ps1). The ZIP contains only `StatsPlus.dll` at its root. Verify the ZIP against its `.sha256` file, close SimHub, extract the DLL into the SimHub installation folder and restart SimHub.
+
 ## Build And Deploy
 
 Build without copying into SimHub:
