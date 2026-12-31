@@ -36,6 +36,14 @@ namespace StatsPlus
             }
         }
 
+        private void LeaderboardCar_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.CommandParameter is StoredTrackSummary summary)
+            {
+                _plugin.OpenCarHistory(summary);
+            }
+        }
+
         private void LapValidityCheckBox_Click(object sender, RoutedEventArgs e)
         {
             CheckBox checkBox = sender as CheckBox;

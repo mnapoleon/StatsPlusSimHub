@@ -10,37 +10,25 @@ namespace StatsPlus.Tests
     public class SettingsControlXamlTests
     {
         [TestMethod]
-        public void StoredHistoryGrid_ShowsCarClassNextToCar()
+        public void SplitHistory_ListShowsTrackAndCarWithSummaryInDetailsOnly()
         {
             XDocument xaml = XDocument.Load(FindSettingsControlXamlPath());
             XNamespace wpf = xaml.Root.Name.Namespace;
-            XElement historyGrid = xaml.Descendants(wpf + "DataGrid")
-                .Single(grid => (string)grid.Attribute("ItemsSource") == "{Binding FilteredTracks}");
-            XElement carColumn = historyGrid.Element(wpf + "DataGrid.Columns").Elements()
-                .Single(column => (string)column.Attribute("Binding") == "{Binding CarModelDisplay}");
-            XElement classColumn = carColumn.ElementsAfterSelf().FirstOrDefault();
+            XElement list = xaml.Descendants(wpf + "ListBox")
+                .Single(element => (string)element.Attribute("ItemsSource") == "{Binding FilteredTracks}");
+            StringAssert.Contains(list.ToString(), "{Binding TrackLabel}");
+            StringAssert.Contains(list.ToString(), "{Binding CarModelDisplay}");
+            Assert.IsFalse(list.ToString().Contains("BestLapSeconds"));
+            Assert.IsFalse(list.ToString().Contains("LapCount"));
 
-            Assert.AreEqual("Car Class", (string)classColumn?.Attribute("Header"));
-            Assert.AreEqual("{Binding CarClass}", (string)classColumn?.Attribute("Binding"));
+            string history = ExtractTemplate(File.ReadAllText(FindSettingsControlXamlPath()), "local:StatsPlusHistoryTab");
+            StringAssert.Contains(history, "{Binding CarClass}");
+            StringAssert.Contains(history, "{Binding LastRecordedUtc,");
+            StringAssert.Contains(history, "{Binding TimestampUtc,");
         }
 
         [TestMethod]
-        public void StoredHistoryGrid_UsesCircuitNameAndLayoutColumns()
-        {
-            string xaml = File.ReadAllText(FindSettingsControlXamlPath());
-
-            StringAssert.Contains(xaml, "Header=\"Circuit Name\" Binding=\"{Binding CircuitNameDisplay}\"");
-            StringAssert.Contains(xaml, "Header=\"Circuit Layout\" Binding=\"{Binding CircuitLayoutDisplay}\"");
-            StringAssert.Contains(xaml, "Header=\"Last Session Date\" Binding=\"{Binding LastRecordedUtc, StringFormat={}{0:u}}\"");
-            StringAssert.Contains(xaml, "Header=\"Session Date\" IsReadOnly=\"True\" Binding=\"{Binding TimestampUtc, StringFormat={}{0:u}}\"");
-            Assert.IsFalse(xaml.Contains("Header=\"Last UTC\""));
-            Assert.IsFalse(xaml.Contains("Header=\"Recorded UTC\""));
-            Assert.IsFalse(xaml.Contains("Header=\"Track\" Binding=\"{Binding TrackName}\""));
-            Assert.IsFalse(xaml.Contains("Header=\"Variation\" Binding=\"{Binding TrackNameWithConfigDisplay}\""));
-        }
-
-        [TestMethod]
-        public void StoredHistoryGrid_HasIncrementalFieldScopedSearchControls()
+        public void History_HasIncrementalFieldScopedSearchControls()
         {
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
 
@@ -57,12 +45,11 @@ namespace StatsPlus.Tests
         }
 
         [TestMethod]
-        public void StoredHistoryGrid_ColorsBestLapByValidity()
+        public void LapDetails_IndicateWhenTheBestTimeIsInvalid()
         {
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
 
-            StringAssert.Contains(xaml, "Header=\"Best\"");
-            StringAssert.Contains(xaml, "Binding=\"{Binding BestLapSeconds, Converter={StaticResource TimeSpanSecondsFormatter}}\"");
+            StringAssert.Contains(xaml, "Text=\"{Binding BestLapSeconds, Converter={StaticResource TimeSpanSecondsFormatter}}\"");
             StringAssert.Contains(xaml, "Binding=\"{Binding IsBestLapValid}\" Value=\"False\"");
             StringAssert.Contains(xaml, "Property=\"Foreground\" Value=\"LimeGreen\"");
             StringAssert.Contains(xaml, "Property=\"Foreground\" Value=\"Red\"");
@@ -72,7 +59,7 @@ namespace StatsPlus.Tests
         public void DestructiveHistoryActions_AreShownAsPerGameRowsInSettings()
         {
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
-            string historyTemplate = ExtractTemplate(xaml, "local:GameHistoryTab");
+            string historyTemplate = ExtractTemplate(xaml, "local:StatsPlusHistoryTab");
             string settingsTemplate = ExtractTemplate(xaml, "local:StatsPlusSettingsTab");
 
             Assert.IsFalse(historyTemplate.Contains("Click=\"ClearSelectedGameButton_Click\""));
@@ -114,23 +101,25 @@ namespace StatsPlus.Tests
         }
 
         [TestMethod]
-        public void HistoryTemplate_ContainsNestedGameTabs()
+        public void BothViews_UseSharedGameSelection()
         {
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
-            string historyTemplate = ExtractTemplate(xaml, "local:StatsPlusHistoryTab");
-
-            StringAssert.Contains(historyTemplate, "ItemsSource=\"{Binding DataContext.GameHistoryTabs, ElementName=Root}\"");
-            StringAssert.Contains(historyTemplate, "SelectedItem=\"{Binding DataContext.SelectedGameHistoryTab, ElementName=Root, Mode=TwoWay}\"");
-            StringAssert.Contains(historyTemplate, "DataType=\"{x:Type local:GameHistoryTab}\"");
+            StringAssert.Contains(xaml, "ItemsSource=\"{Binding GameHistoryTabs}\"");
+            StringAssert.Contains(xaml, "SelectedItem=\"{Binding SelectedGameHistoryTab, Mode=TwoWay}\"");
+            foreach (string view in new[] { "local:StatsPlusHistoryTab", "local:StatsPlusLeaderboardTab" })
+            {
+                StringAssert.Contains(ExtractTemplate(xaml, view), "{StaticResource HistoryToolbar}");
+            }
         }
 
         [TestMethod]
-        public void RootTemplates_AreStableHistoryAndSettingsTabs()
+        public void RootTemplates_IncludeBothViewsAndSettings()
         {
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
 
             StringAssert.Contains(xaml, "ItemsSource=\"{Binding TopLevelTabs}\"");
             StringAssert.Contains(xaml, "DataType=\"{x:Type local:StatsPlusHistoryTab}\"");
+            StringAssert.Contains(xaml, "DataType=\"{x:Type local:StatsPlusLeaderboardTab}\"");
             StringAssert.Contains(xaml, "DataType=\"{x:Type local:StatsPlusSettingsTab}\"");
         }
 
@@ -138,14 +127,13 @@ namespace StatsPlus.Tests
         public void RecordedLapsGrid_UsesEditableValidityCheckboxWithoutToggleButton()
         {
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
-            string historyTemplate = ExtractTemplate(xaml, "local:GameHistoryTab");
-            string recordedLapsSection = ExtractSection(historyTemplate, "Recorded Laps");
+            string recordedLapsSection = ExtractTemplate(xaml, "local:StatsPlusHistoryTab");
             string recordedLapsGrid = ExtractElementStart(recordedLapsSection, "DataGrid");
 
             Assert.IsFalse(recordedLapsSection.Contains("Toggle selected lap valid"));
             Assert.IsFalse(recordedLapsSection.Contains("ToggleLapValidityButton_Click"));
             Assert.IsFalse(recordedLapsGrid.Contains("IsReadOnly=\"True\""));
-            StringAssert.Contains(recordedLapsSection, "<DataGridTemplateColumn Header=\"Valid\" Width=\"60\">");
+            StringAssert.Contains(recordedLapsSection, "<DataGridTemplateColumn Header=\"Valid\"");
             StringAssert.Contains(recordedLapsSection, "<CheckBox");
             StringAssert.Contains(recordedLapsSection, "IsChecked=\"{Binding IsValid, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\"");
             StringAssert.Contains(recordedLapsSection, "Click=\"LapValidityCheckBox_Click\"");

@@ -40,6 +40,22 @@ namespace StatsPlus
 
         public string CircuitLayoutDisplay { get; set; } = string.Empty;
 
+        public string TrackLabel
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(CircuitNameDisplay))
+                {
+                    return string.IsNullOrWhiteSpace(TrackNameWithConfigDisplay)
+                        ? TrackNameWithConfig : TrackNameWithConfigDisplay;
+                }
+
+                return string.IsNullOrWhiteSpace(CircuitLayoutDisplay) ||
+                    string.Equals(CircuitNameDisplay, CircuitLayoutDisplay, StringComparison.OrdinalIgnoreCase)
+                    ? CircuitNameDisplay : $"{CircuitNameDisplay} · {CircuitLayoutDisplay}";
+            }
+        }
+
         public int LapCount { get; set; }
 
         public double BestLapSeconds { get; set; }
@@ -52,6 +68,8 @@ namespace StatsPlus
     public class RecordedLapView
     {
         public long LapId { get; set; }
+
+        public bool IsBestLap { get; set; }
 
         public string GameName { get; set; } = string.Empty;
 
@@ -86,13 +104,23 @@ namespace StatsPlus
         public DateTime TimestampUtc { get; set; }
     }
 
-    public class StatsPlusSettingsTab
+    public abstract class StatsPlusTab
     {
-        public string Header => "Settings";
+        public abstract string Header { get; }
     }
 
-    public class StatsPlusHistoryTab
+    public class StatsPlusSettingsTab : StatsPlusTab
     {
-        public string Header => "History";
+        public override string Header => "Settings";
+    }
+
+    public class StatsPlusHistoryTab : StatsPlusTab
+    {
+        public override string Header => "History";
+    }
+
+    public class StatsPlusLeaderboardTab : StatsPlusTab
+    {
+        public override string Header => "Track leaderboard";
     }
 }
