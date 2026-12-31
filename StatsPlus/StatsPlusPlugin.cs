@@ -65,8 +65,7 @@ namespace StatsPlus
         private RecordedLapView _selectedLap;
         private GameHistoryTab _selectedGameHistoryTab;
         private readonly StatsPlusHistoryTab _historyTab = new StatsPlusHistoryTab();
-        private readonly StatsPlusSettingsTab _settingsTab = new StatsPlusSettingsTab();
-        private object _selectedTopLevelTab;
+        private StatsPlusTab _selectedTopLevelTab;
         private ImageSource _pictureIcon;
         private readonly HashSet<string> _registeredPersonalBestProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -82,7 +81,13 @@ namespace StatsPlus
 
         public ObservableCollection<GameHistoryTab> GameHistoryTabs { get; } = new ObservableCollection<GameHistoryTab>();
 
-        public ObservableCollection<object> TopLevelTabs { get; } = new ObservableCollection<object>();
+        public StatsPlusPlugin()
+        {
+            TopLevelTabs = new StatsPlusTab[] { _historyTab, new StatsPlusLeaderboardTab(), new StatsPlusSettingsTab() };
+            _selectedTopLevelTab = _historyTab;
+        }
+
+        public IReadOnlyList<StatsPlusTab> TopLevelTabs { get; }
 
         public ObservableCollection<GameDebugLoggingOption> GameDebugLoggingOptions { get; } = new ObservableCollection<GameDebugLoggingOption>();
 
@@ -103,7 +108,7 @@ namespace StatsPlus
             }
         }
 
-        public object SelectedTopLevelTab
+        public StatsPlusTab SelectedTopLevelTab
         {
             get => _selectedTopLevelTab;
             set
@@ -111,6 +116,15 @@ namespace StatsPlus
                 if (ReferenceEquals(_selectedTopLevelTab, value))
                 {
                     return;
+                }
+
+                if (value is StatsPlusLeaderboardTab && _selectedTopLevelTab is StatsPlusHistoryTab)
+                {
+                    string layout = SelectedTrackSummary?.TrackNameWithConfig ?? SelectedGameHistoryTab?.TrackFilter;
+                    if (SelectedGameHistoryTab != null && !string.IsNullOrEmpty(layout))
+                    {
+                        SelectedGameHistoryTab.LeaderboardTrack = layout;
+                    }
                 }
 
                 _selectedTopLevelTab = value;
@@ -121,10 +135,6 @@ namespace StatsPlus
         public ObservableCollection<RecordedLapView> SelectedTrackLaps { get; } = new ObservableCollection<RecordedLapView>();
 
         public string DatabasePath => _databasePath;
-
-        public string SelectedTrackCaption => SelectedTrackSummary == null
-            ? "Select a track row above to inspect recorded laps."
-            : $"{SelectedTrackSummary.GameName} / {SelectedTrackSummary.CarModelDisplay} / {SelectedTrackSummary.TrackNameWithConfigDisplay}";
 
         public bool HasSelectedLap => SelectedLap != null;
 
@@ -354,7 +364,6 @@ namespace StatsPlus
 
                 _selectedTrackSummary = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(SelectedTrackCaption));
                 LoadSelectedTrackLaps();
             }
         }
@@ -378,17 +387,37 @@ namespace StatsPlus
         public GameHistoryTab SelectedGameHistoryTab
         {
             get => _selectedGameHistoryTab;
-            set
-            {
-                if (ReferenceEquals(_selectedGameHistoryTab, value))
-                {
-                    return;
-                }
+            set => SelectGame(value, null);
+        }
 
-                _selectedGameHistoryTab = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasSelectedGameHistoryTab));
+        private void SelectGame(GameHistoryTab game, StoredTrackSummary previous)
+        {
+            if (ReferenceEquals(_selectedGameHistoryTab, game))
+            {
+                return;
             }
+
+            _selectedGameHistoryTab = game;
+            OnPropertyChanged(nameof(SelectedGameHistoryTab));
+            OnPropertyChanged(nameof(HasSelectedGameHistoryTab));
+            SelectedTrackSummary = game?.FilteredTracks.FirstOrDefault(summary =>
+                previous != null &&
+                string.Equals(summary.GameName, previous.GameName, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(summary.CarModel, previous.CarModel, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(summary.TrackNameWithConfig, previous.TrackNameWithConfig, StringComparison.OrdinalIgnoreCase))
+                ?? game?.FilteredTracks.FirstOrDefault();
+        }
+
+        internal void OpenCarHistory(StoredTrackSummary summary)
+        {
+            if (summary == null || SelectedGameHistoryTab?.Tracks.Contains(summary) != true)
+            {
+                return;
+            }
+
+            SelectedGameHistoryTab.ShowCarHistory(summary);
+            SelectedTrackSummary = summary;
+            SelectedTopLevelTab = _historyTab;
         }
 
         public void Init(PluginManager pluginManager)
@@ -830,20 +859,14 @@ namespace StatsPlus
 
         internal void RefreshStoredTrackSummaries()
         {
-            List<StoredTrackSummary> summaries = BuildTrackSummaries()
-                .OrderBy(summary => summary.GameName)
-                .ThenBy(summary => summary.CarModel)
-                .ThenBy(summary => summary.TrackName)
-                .ToList();
-
-            List<GameHistoryTab> tabs = summaries
-                .GroupBy(summary => summary.GameName)
+            List<GameHistoryTab> tabs = BuildTrackSummaries()
+                .GroupBy(summary => summary.GameName, StringComparer.OrdinalIgnoreCase)
                 .Select(group => new GameHistoryTab
                 {
                     GameName = group.Key,
                     Tracks = group
-                        .OrderBy(summary => summary.CarModel)
-                        .ThenBy(summary => summary.TrackName)
+                        .OrderByDescending(summary => summary.LastRecordedUtc)
+                        .ThenBy(summary => summary.CarModel)
                         .ThenBy(summary => summary.TrackNameWithConfig)
                         .ToList()
                 })
@@ -852,24 +875,18 @@ namespace StatsPlus
 
             void Apply()
             {
-                object previousSelectedTopLevelTab = SelectedTopLevelTab;
                 string previousSelectedGameName = SelectedGameHistoryTab?.GameName;
-                string selectedGame = SelectedTrackSummary?.GameName;
-                string selectedCar = SelectedTrackSummary?.CarModel;
-                string selectedTrackConfig = SelectedTrackSummary?.TrackNameWithConfig;
+                StoredTrackSummary previous = SelectedTrackSummary;
                 Dictionary<string, GameHistoryTab> previousTabs = GameHistoryTabs
                     .ToDictionary(tab => tab.GameName, StringComparer.OrdinalIgnoreCase);
 
                 GameHistoryTabs.Clear();
-                TopLevelTabs.Clear();
-                TopLevelTabs.Add(_historyTab);
-                TopLevelTabs.Add(_settingsTab);
 
                 foreach (GameHistoryTab tab in tabs)
                 {
                     if (previousTabs.TryGetValue(tab.GameName, out GameHistoryTab previousTab))
                     {
-                        tab.RestoreSearchState(previousTab.SearchText, previousTab.SelectedSearchField);
+                        tab.RestoreState(previousTab);
                     }
 
                     tab.FilterChanged += GameHistoryTab_FilterChanged;
@@ -878,16 +895,9 @@ namespace StatsPlus
 
                 OnPropertyChanged(nameof(HasNoStoredHistory));
 
-                SelectedTopLevelTab = ResolveSelectedTopLevelTab(previousSelectedTopLevelTab, _historyTab, _settingsTab);
-                SelectedGameHistoryTab = tabs.FirstOrDefault(tab =>
+                SelectGame(tabs.FirstOrDefault(tab =>
                     string.Equals(tab.GameName, previousSelectedGameName, StringComparison.OrdinalIgnoreCase)) ??
-                    tabs.FirstOrDefault();
-
-                GameHistoryTab selectedSummaryTab = tabs.FirstOrDefault(tab =>
-                    string.Equals(tab.GameName, selectedGame, StringComparison.OrdinalIgnoreCase));
-                SelectedTrackSummary = selectedSummaryTab?.FilteredTracks.FirstOrDefault(summary =>
-                    string.Equals(summary.CarModel, selectedCar, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(summary.TrackNameWithConfig, selectedTrackConfig, StringComparison.OrdinalIgnoreCase));
+                    tabs.FirstOrDefault(), previous);
             }
 
             if (Application.Current?.Dispatcher != null && !Application.Current.Dispatcher.CheckAccess())
@@ -1389,29 +1399,6 @@ namespace StatsPlus
             return StatsPlusPropertyNames.BuildPersonalBestPropertyName(gameName, carModel, trackVariation);
         }
 
-        internal static object ResolveSelectedTopLevelTab(
-            object previousSelectedTopLevelTab,
-            StatsPlusHistoryTab historyTab,
-            StatsPlusSettingsTab settingsTab)
-        {
-            if (historyTab == null)
-            {
-                throw new ArgumentNullException(nameof(historyTab));
-            }
-
-            if (settingsTab == null)
-            {
-                throw new ArgumentNullException(nameof(settingsTab));
-            }
-
-            if (previousSelectedTopLevelTab is StatsPlusSettingsTab)
-            {
-                return settingsTab;
-            }
-
-            return historyTab;
-        }
-
         private void PublishLapProperties(PluginManager pluginManager)
         {
             pluginManager.SetPropertyValue("StatsPlus.LastLapTime", GetType(), LastLapSeconds);
@@ -1669,20 +1656,9 @@ namespace StatsPlus
 
         private void GameHistoryTab_FilterChanged(object sender, EventArgs e)
         {
-            GameHistoryTab tab = sender as GameHistoryTab;
-            if (tab == null || SelectedTrackSummary == null)
+            if (sender is GameHistoryTab tab && tab == SelectedGameHistoryTab && !tab.ContainsVisible(SelectedTrackSummary))
             {
-                return;
-            }
-
-            if (!string.Equals(tab.GameName, SelectedTrackSummary.GameName, StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            if (!tab.ContainsVisible(SelectedTrackSummary))
-            {
-                SelectedTrackSummary = null;
+                SelectedTrackSummary = tab.FilteredTracks.FirstOrDefault();
             }
         }
 
@@ -1699,6 +1675,8 @@ namespace StatsPlus
 
                 foreach (RecordedLapView lapView in lapViews)
                 {
+                    lapView.IsBestLap = lapView.IsValid && lapView.LapTimeSeconds > 0 &&
+                        lapView.LapTimeSeconds == SelectedTrackSummary.BestLapSeconds;
                     lapView.CarModelDisplay = ResolveCarDisplayName(lapView.GameName, lapView.CarModel, lapView.CarModelDisplay);
                     lapView.TrackNameWithConfigDisplay = ResolveTrackDisplayName(lapView.GameName, lapView.TrackNameWithConfig, lapView.TrackNameWithConfigDisplay);
                     ApplyCircuitDisplayFields(lapView);

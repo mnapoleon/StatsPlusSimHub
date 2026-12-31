@@ -9,6 +9,7 @@ namespace StatsPlus
         private bool _enablePlugin = true;
         private bool _publishTrackInfo = true;
         private string _customLabel = "StatsPlus";
+        private bool _useClassicTheme;
         private bool _recordAssettoCorsa = true;
         private bool _recordAssettoCorsaCompetizione = true;
         private bool _recordAssettoCorsaEvo = true;
@@ -64,6 +65,21 @@ namespace StatsPlus
                 }
 
                 _customLabel = nextValue;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool UseClassicTheme
+        {
+            get => _useClassicTheme;
+            set
+            {
+                if (_useClassicTheme == value)
+                {
+                    return;
+                }
+
+                _useClassicTheme = value;
                 OnPropertyChanged();
             }
         }
@@ -223,6 +239,7 @@ namespace StatsPlus
             EnablePlugin = true;
             PublishTrackInfo = true;
             CustomLabel = "StatsPlus";
+            UseClassicTheme = false;
             RecordAssettoCorsa = true;
             RecordAssettoCorsaCompetizione = true;
             RecordAssettoCorsaEvo = true;

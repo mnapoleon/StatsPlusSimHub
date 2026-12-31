@@ -2,6 +2,18 @@
 
 StatsPlus is a SimHub plugin for recording and reviewing personal lap history. It tracks laps by game, car, and track variation, exposes personal-best properties back to SimHub, and provides a settings/history UI for reviewing stored laps.
 
+## Reviewing laps
+
+**History** lists each track layout and car combination in the selected game, most recent first. Choosing a track narrows the car list to cars driven there. Choosing a car narrows the tracks in the same way. Use the search box to narrow the list further or **Clear filters** to see everything for the game.
+
+Select a combination to see its best time, car class, last session date, and recorded laps. The fastest valid lap is highlighted. If all laps are invalid, the detail pane labels the fastest recorded time as invalid. Change a lap’s **Valid** checkbox to update the best time and ranking.
+
+**Track leaderboard** opens on the layout selected in History. Pick another layout on the left to compare the fastest valid lap for every car there, regardless of the History filters. Equal times share a position. Select a car name to open its exact layout and car in History, or return using the **History** tab to keep your filters.
+
+## Color theme
+
+In **Settings → General → Color theme**, choose **Lime and lavender** (default) or **Classic blue and orange**. All StatsPlus tabs update immediately. Click **Save settings** to keep your choice. **Reset defaults** resets all settings, including the theme.
+
 ## Current Storage Model
 
 Runtime lap history is stored in LiteDB:
@@ -52,9 +64,9 @@ Stored-history UI rows resolve the raw `TrackNameWithConfig` into display-orient
 - `CircuitNameDisplay` and `CircuitLayoutDisplay` mirror Affinity's track display columns.
 - `CarModelDisplay` keeps a display-friendly car label when available.
 
-`cars` stores the latest known class for each game and car model. The **Car Class** column in Stored History uses that value, including for laps recorded before class tracking was added. It stays blank until StatsPlus sees valid class telemetry for that car. Missing or placeholder values leave the last known class in place. When a car is seen again with a valid class, its existing history reflects the class the next time History is loaded or refreshed.
+`cars` stores the latest known class for each game and car model. The History detail pane uses that value, including for laps recorded before class tracking was added. It stays blank until StatsPlus sees valid class telemetry for that car. Missing or placeholder values leave the last known class in place. When a car is seen again with a valid class, its existing history reflects the class the next time History is loaded or refreshed.
 
-Raw `GameName`, `CarModel`, and `TrackNameWithConfig` remain the lookup identity for lap rows and personal-best properties. Display fields are intentionally fuzzy search targets. An Affinity-style track search should match `TrackNameWithConfigDisplay`, `CircuitNameDisplay`, and `CircuitLayoutDisplay` together. Future exact filters should query raw `GameName`, `CarModel`, `RawTrackName`, and `TrackNameWithConfig`; if exact layout filtering is needed, add a separate transient raw layout key then instead of treating `CircuitLayoutDisplay` as a durable identity.
+Raw `GameName`, `CarModel`, and `TrackNameWithConfig` identify combinations for lap lookup, personal-best properties, exact filters, and rankings. Text search uses the display names for the car, circuit, and layout. Two layouts can share a display name and still have separate histories and leaderboards.
 
 `laps` contains one document per recorded lap.
 

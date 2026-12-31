@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SimHub.Plugins;
 
@@ -33,22 +37,22 @@ namespace StatsPlus.Tests
         }
 
         [TestMethod]
-        public void Init_WithNoHistory_CreatesHistoryAndSettingsTopLevelTabs()
+        public void Init_WithNoHistory_ShowsBothViewsAndSettings()
         {
             StatsPlusPlugin plugin = CreateInitializedPlugin();
 
             CollectionAssert.AreEqual(
-                new[] { "History", "Settings" },
+                new[] { "History", "Track leaderboard", "Settings" },
                 TabHeaders(plugin));
             Assert.IsInstanceOfType(plugin.TopLevelTabs[0], typeof(StatsPlusHistoryTab));
-            Assert.IsInstanceOfType(plugin.TopLevelTabs[1], typeof(StatsPlusSettingsTab));
+            Assert.IsInstanceOfType(plugin.TopLevelTabs[2], typeof(StatsPlusSettingsTab));
             Assert.AreSame(plugin.TopLevelTabs[0], plugin.SelectedTopLevelTab);
             Assert.IsNull(plugin.SelectedGameHistoryTab);
             Assert.IsFalse(plugin.HasSelectedGameHistoryTab);
         }
 
         [TestMethod]
-        public void Init_WithHistory_KeepsGamesNestedUnderHistory()
+        public void Init_WithHistory_SelectsFirstGameAndMostRecentCombination()
         {
             SeedLap("iRacing", "Mazda MX-5", "Laguna Seca", "Laguna Seca", 91.25, new DateTime(2026, 7, 31, 12, 0, 0, DateTimeKind.Utc));
             SeedLap("LMU", "Ferrari 499P", "Le Mans", "Le Mans - 24h", 210.5, new DateTime(2026, 7, 31, 13, 0, 0, DateTimeKind.Utc));
@@ -56,13 +60,195 @@ namespace StatsPlus.Tests
             StatsPlusPlugin plugin = CreateInitializedPlugin();
 
             CollectionAssert.AreEqual(
-                new[] { "History", "Settings" },
+                new[] { "History", "Track leaderboard", "Settings" },
                 TabHeaders(plugin));
             CollectionAssert.AreEqual(
                 new[] { "iRacing", "LMU" },
                 plugin.GameHistoryTabs.Select(tab => tab.Header).ToArray());
             Assert.IsInstanceOfType(plugin.SelectedTopLevelTab, typeof(StatsPlusHistoryTab));
             Assert.AreEqual("iRacing", plugin.SelectedGameHistoryTab.GameName);
+            Assert.AreEqual("Mazda MX-5", plugin.SelectedTrackSummary.CarModel);
+            plugin.SelectedGameHistoryTab = plugin.GameHistoryTabs.Last();
+            Assert.AreEqual(210.5, plugin.SelectedTrackLaps.Single().LapTimeSeconds);
+        }
+
+        [STATestMethod]
+        public void SettingsControl_UsesLocalAffinityAccentsForBothBrowsers()
+        {
+            SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, DateTime.UtcNow);
+            StatsPlusPlugin plugin = CreateInitializedPlugin();
+            Control control = plugin.GetWPFSettingsControl(_pluginManager);
+
+            foreach (StatsPlusTab view in plugin.TopLevelTabs.Take(2))
+            {
+                plugin.SelectedTopLevelTab = view;
+                Render(control);
+                var browser = Descendants<ListBox>(control).Single();
+                var selected = (ListBoxItem)browser.ItemContainerGenerator.ContainerFromIndex(0);
+                Assert.IsTrue(selected.IsSelected);
+                var highlight = Descendants<Border>(selected).Single(border => border.BorderThickness.Left == 3);
+                Assert.AreEqual("#FFC2FB57", highlight.BorderBrush.ToString());
+                Assert.AreEqual("#FF3B502A", highlight.Background.ToString());
+                var table = Descendants<DataGrid>(control).Single();
+                Assert.AreEqual("#FF292D29", table.RowBackground.ToString());
+                if (view is StatsPlusLeaderboardTab)
+                {
+                    var car = Descendants<Button>(table).Single(button => Equals(button.Content, "BMW"));
+                    Assert.AreEqual("#FFC4ADFF", car.Foreground.ToString());
+                }
+            }
+        }
+
+        [STATestMethod]
+        public void ThemePicker_UpdatesBothBrowsersAndRestoresDefaultOnReset()
+        {
+            SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, DateTime.UtcNow);
+            var plugin = CreateInitializedPlugin();
+            var control = plugin.GetWPFSettingsControl(_pluginManager);
+            var settings = plugin.TopLevelTabs.OfType<StatsPlusSettingsTab>().Single();
+            plugin.SelectedTopLevelTab = settings;
+            Render(control);
+
+            var picker = Descendants<ComboBox>(control).Single(box => box.Name == "ThemePicker");
+            Assert.AreEqual(false, picker.SelectedItem);
+            Assert.AreEqual(2, picker.Items.Count);
+            var banner = Descendants<Border>(control).Single(border => border.BorderThickness.Top == 3);
+            picker.SelectedIndex = 1;
+            Render(control);
+            Assert.AreEqual("#FF25323C", banner.Background.ToString());
+
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusHistoryTab>().Single();
+            Render(control);
+            Assert.AreEqual("#FF282B2E", Descendants<DataGrid>(control).Single().RowBackground.ToString());
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusLeaderboardTab>().Single();
+            Render(control);
+            var car = Descendants<Button>(control).Single(button => Equals(button.Content, "BMW"));
+            Assert.AreEqual("#FFFFBD73", car.Foreground.ToString());
+
+            plugin.SelectedTopLevelTab = settings;
+            Render(control);
+            plugin.ResetSettings();
+            Render(control);
+            Assert.AreEqual(false, Descendants<ComboBox>(control).Single(box => box.Name == "ThemePicker").SelectedItem);
+            Assert.AreEqual("#FFC2FB57", control.FindResource("TrackAccent").ToString());
+        }
+
+        [STATestMethod]
+        public void ThemePicker_SavedChoiceAppliesWhenPluginReopens()
+        {
+            var plugin = CreateInitializedPlugin();
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusSettingsTab>().Single();
+            var control = plugin.GetWPFSettingsControl(_pluginManager);
+            Render(control);
+            var picker = Descendants<ComboBox>(control).Single(box => box.Name == "ThemePicker");
+            picker.SelectedIndex = 1;
+            plugin.SaveSettings();
+            var saved = File.ReadAllText(Path.Combine(_tempDirectory, "PluginsData", "StatsPlus", "StatsPlus.settings.json"));
+            StringAssert.Contains(saved, "\"UseClassicTheme\": true");
+            plugin.End(_pluginManager);
+
+            var reopened = CreateInitializedPlugin().GetWPFSettingsControl(_pluginManager);
+            Assert.AreEqual("#FF56C9FC", reopened.FindResource("TrackAccent").ToString());
+        }
+
+        [STATestMethod]
+        public void History_LapColumnsFitAtNarrowWidth()
+        {
+            DateTime start = new DateTime(2026, 8, 23, 12, 0, 0, DateTimeKind.Utc);
+            for (int i = 0; i < 8; i++)
+            {
+                SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, start.AddMinutes(2 * i), i + 1);
+            }
+            StatsPlusPlugin plugin = CreateInitializedPlugin();
+            Control control = plugin.GetWPFSettingsControl(_pluginManager);
+            Render(control, 760);
+
+            var table = Descendants<DataGrid>(control).Single();
+            var scroll = Descendants<ScrollViewer>(table).First();
+            Assert.IsTrue(scroll.ScrollableHeight > 0);
+            Assert.AreEqual(0.0, scroll.ScrollableWidth, 1.0);
+            Assert.IsTrue(Descendants<TextBlock>(table).Any(block => block.Text == "2026-08-23\n12:14:00Z"));
+        }
+
+        private static void Render(Control control, double width = 1000)
+        {
+            control.Measure(new Size(width, 680));
+            control.Arrange(new Rect(0, 0, width, 680));
+            control.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            control.UpdateLayout();
+        }
+
+        [STATestMethod]
+        public void HistoryControls_OpenSelectedLayoutAndDrillIntoRankedCar()
+        {
+            DateTime start = new DateTime(2026, 8, 23, 12, 0, 0, DateTimeKind.Utc);
+            SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, start);
+            SeedLap("iRacing", "Audi", "Spa", "Spa - GP", 122, start.AddMinutes(1));
+            SeedLap("iRacing", "Audi", "Spa", "Spa - East", 64, start.AddMinutes(2));
+            SeedLap("iRacing", "Mercedes", "Spa", "Spa - GP", 119, start.AddMinutes(3), isValid: false);
+            StatsPlusPlugin plugin = CreateInitializedPlugin();
+            Control control = plugin.GetWPFSettingsControl(_pluginManager);
+
+            Render(control);
+            var tabs = Descendants<TabControl>(control).First();
+            Assert.AreEqual(3, tabs.Items.Count);
+            Descendants<ComboBox>(control).Single(box => box.Name == "CarFilter").SelectedValue = "BMW";
+            Render(control);
+            Assert.AreEqual("BMW", plugin.SelectedTrackLaps.Single().CarModel);
+            Assert.AreEqual("BMW", Descendants<ComboBox>(control).Single(box => box.Name == "CarFilter").SelectedValue);
+            tabs.SelectedIndex = 1;
+            Render(control);
+            var ranking = Descendants<DataGrid>(control).Single();
+            Assert.AreEqual(2, ranking.Items.Count);
+            plugin.SelectedGameHistoryTab.LeaderboardTrack = "Spa - East";
+            plugin.RefreshStoredTrackSummaries();
+            Render(control);
+            Assert.AreEqual(1, tabs.SelectedIndex);
+            Assert.AreEqual("Spa - East", plugin.SelectedGameHistoryTab.LeaderboardTrack);
+            Assert.AreEqual(1, ranking.Items.Count);
+            Assert.AreEqual("BMW", plugin.SelectedGameHistoryTab.CarFilter);
+            plugin.SelectedGameHistoryTab.LeaderboardTrack = "Spa - GP";
+            Render(control);
+            var audi = Descendants<Button>(ranking).Single(button => Equals(button.Content, "Audi"));
+            audi.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Render(control);
+            Assert.AreEqual(0, tabs.SelectedIndex);
+            Assert.AreEqual("Spa - GP", Descendants<ComboBox>(control).Single(box => box.Name == "TrackFilter").SelectedValue);
+            Assert.AreEqual("Audi", Descendants<ComboBox>(control).Single(box => box.Name == "CarFilter").SelectedValue);
+            Assert.AreEqual(122.0, plugin.SelectedTrackLaps.Single().LapTimeSeconds);
+            plugin.SetLapValidity(plugin.SelectedTrackLaps.Single(), false);
+            tabs.SelectedIndex = 1;
+            Render(control);
+            Assert.AreEqual("BMW", plugin.SelectedGameHistoryTab.LeaderboardRows.Single().Summary.CarModel);
+        }
+
+        private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T match) yield return match;
+                foreach (var descendant in Descendants<T>(child)) yield return descendant;
+            }
+        }
+
+        [TestMethod]
+        public void Leaderboard_UsesTheExactTrackEvenWithNoSearchMatches()
+        {
+            DateTime start = new DateTime(2026, 8, 23, 12, 0, 0, DateTimeKind.Utc);
+            SeedLap("iRacing", "BMW", "Spa", "Spa - East", 64, start);
+            SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, start.AddMinutes(1));
+            StatsPlusPlugin plugin = CreateInitializedPlugin();
+            GameHistoryTab game = plugin.SelectedGameHistoryTab;
+            game.TrackFilter = "Spa - GP";
+            game.SearchText = "No match";
+            Assert.IsNull(plugin.SelectedTrackSummary);
+
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusLeaderboardTab>().Single();
+
+            Assert.AreEqual("Spa - GP", game.LeaderboardTrack);
+            Assert.AreEqual(120.0, game.LeaderboardRows.Single().Summary.BestLapSeconds);
+            Assert.AreEqual("No match", game.SearchText);
         }
 
         [TestMethod]
@@ -105,9 +291,9 @@ namespace StatsPlus.Tests
             GameHistoryTab lmu = plugin.GameHistoryTabs.Single(tab => tab.GameName == "LMU");
 
             iracing.RestoreSearchState("maz", HistorySearchField.Car);
-            plugin.SelectedTopLevelTab = lmu;
+            plugin.SelectedGameHistoryTab = lmu;
             lmu.RestoreSearchState("mans", HistorySearchField.Circuit);
-            plugin.SelectedTopLevelTab = iracing;
+            plugin.SelectedGameHistoryTab = iracing;
 
             Assert.AreEqual("maz", iracing.SearchText);
             Assert.AreEqual(HistorySearchField.Car, iracing.SelectedSearchField);
@@ -137,7 +323,7 @@ namespace StatsPlus.Tests
         }
 
         [TestMethod]
-        public void FilteringOutSelectedSummary_ClearsRecordedLapDetails()
+        public void FilteringOutSelectedSummary_ShowsFirstMatchOrClearsWhenEmpty()
         {
             SeedLap("iRacing", "Mazda MX-5", "Laguna Seca", "Laguna Seca", 91.25,
                 new DateTime(2026, 8, 23, 12, 0, 0, DateTimeKind.Utc));
@@ -150,10 +336,13 @@ namespace StatsPlus.Tests
 
             tab.SearchText = "BMW";
 
+            Assert.AreEqual("BMW M4", plugin.SelectedTrackSummary.CarModel);
+            Assert.AreEqual(420.0, plugin.SelectedTrackLaps.Single().LapTimeSeconds);
+            Assert.IsNull(plugin.SelectedLap);
+            tab.SearchText = "No matches";
             Assert.IsNull(plugin.SelectedTrackSummary);
             Assert.IsNull(plugin.SelectedLap);
             Assert.AreEqual(0, plugin.SelectedTrackLaps.Count);
-            Assert.AreEqual("Select a track row above to inspect recorded laps.", plugin.SelectedTrackCaption);
         }
 
         [TestMethod]
@@ -170,8 +359,8 @@ namespace StatsPlus.Tests
 
             plugin.RefreshStoredTrackSummaries();
 
-            Assert.IsNull(plugin.SelectedTrackSummary);
-            Assert.AreEqual(0, plugin.SelectedTrackLaps.Count);
+            Assert.AreEqual("Mazda MX-5", plugin.SelectedTrackSummary.CarModel);
+            Assert.AreEqual(91.25, plugin.SelectedTrackLaps.Single().LapTimeSeconds);
         }
 
         [TestMethod]
@@ -185,6 +374,7 @@ namespace StatsPlus.Tests
             plugin.SelectedTrackSummary = lmuTab.Tracks.Single();
 
             Assert.AreEqual(2, plugin.SelectedTrackLaps.Count);
+            Assert.AreEqual(208.4, plugin.SelectedTrackLaps.Single(lap => lap.IsBestLap).LapTimeSeconds);
             Assert.AreEqual(208.4, plugin.SelectedTrackLaps[0].LapTimeSeconds, 0.0001);
             Assert.AreEqual(210.5, plugin.SelectedTrackLaps[1].LapTimeSeconds, 0.0001);
         }
@@ -270,7 +460,7 @@ namespace StatsPlus.Tests
             plugin.ClearSelectedGameData();
 
             CollectionAssert.AreEqual(
-                new[] { "History", "Settings" },
+                new[] { "History", "Track leaderboard", "Settings" },
                 TabHeaders(plugin));
             Assert.IsInstanceOfType(plugin.SelectedTopLevelTab, typeof(StatsPlusHistoryTab));
             Assert.AreEqual("iRacing", plugin.SelectedGameHistoryTab.GameName);
@@ -278,7 +468,7 @@ namespace StatsPlus.Tests
             plugin.ClearSelectedGameData();
 
             CollectionAssert.AreEqual(
-                new[] { "History", "Settings" },
+                new[] { "History", "Track leaderboard", "Settings" },
                 TabHeaders(plugin));
             Assert.IsNull(plugin.SelectedGameHistoryTab);
         }
@@ -299,7 +489,7 @@ namespace StatsPlus.Tests
             method.Invoke(plugin, new object[] { "LMU" });
 
             CollectionAssert.AreEqual(
-                new[] { "History", "Settings" },
+                new[] { "History", "Track leaderboard", "Settings" },
                 TabHeaders(plugin));
             Assert.IsNotNull(plugin.GameHistoryTabs.SingleOrDefault(tab => tab.GameName == "iRacing"));
             Assert.IsNull(plugin.GameHistoryTabs.SingleOrDefault(tab => tab.GameName == "LMU"));
@@ -325,6 +515,7 @@ namespace StatsPlus.Tests
             method.Invoke(plugin, new object[] { fastestLap, false });
 
             Assert.IsFalse(plugin.SelectedTrackLaps.Single(lap => lap.LapId == fastestLap.LapId).IsValid);
+            Assert.AreEqual(122.0, plugin.SelectedTrackLaps.Single(lap => lap.IsBestLap).LapTimeSeconds);
             Assert.AreEqual(122.0, plugin.GameHistoryTabs.Single().Tracks.Single().BestLapSeconds, 0.0001);
         }
 
@@ -357,17 +548,7 @@ namespace StatsPlus.Tests
 
         private static string[] TabHeaders(StatsPlusPlugin plugin)
         {
-            return plugin.TopLevelTabs
-                .Select(tab =>
-                {
-                    if (tab is StatsPlusHistoryTab historyTab)
-                    {
-                        return historyTab.Header;
-                    }
-
-                    return ((StatsPlusSettingsTab)tab).Header;
-                })
-                .ToArray();
+            return plugin.TopLevelTabs.Select(tab => tab.Header).ToArray();
         }
 
         private sealed class TestPluginManager : PluginManager

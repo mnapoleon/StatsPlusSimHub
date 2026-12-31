@@ -1,0 +1,174 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- ClassicTheme overrides the default brushes locally when selected. -->
+    <SolidColorBrush x:Key="AccentBaseColorBrush" Color="#C2FB57" />
+    <SolidColorBrush x:Key="AccentColorBrush" Color="#506831" />
+    <SolidColorBrush x:Key="AccentColorBrush3" Color="#41572B" />
+    <SolidColorBrush x:Key="AccentSelectedColorBrush" Color="White" />
+    <SolidColorBrush x:Key="HighlightBrush" Color="#B4EB51" />
+    <SolidColorBrush x:Key="SelectedTabText" Color="#16200E" />
+    <SolidColorBrush x:Key="TrackAccent" Color="#C2FB57" />
+    <SolidColorBrush x:Key="ChartAccent" Color="#C2FB57" />
+    <SolidColorBrush x:Key="CarAccent" Color="#C4ADFF" />
+    <SolidColorBrush x:Key="AccentLabel" Color="#D8FFA0" />
+    <SolidColorBrush x:Key="AccentSelection" Color="#3B502A" />
+    <SolidColorBrush x:Key="AccentHover" Color="#374331" />
+    <SolidColorBrush x:Key="AccentBanner" Color="#283425" />
+    <SolidColorBrush x:Key="PanelHeaderBrush" Color="#333A31" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#292D29" />
+    <SolidColorBrush x:Key="PanelBorder" Color="#434A41" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#4E5A48" />
+    <SolidColorBrush x:Key="RowBorder" Color="#3C4239" />
+    <SolidColorBrush x:Key="ColumnHeader" Color="#232723" />
+    <SolidColorBrush x:Key="CaptionBrush" Color="#C2CCBD" />
+    <SolidColorBrush x:Key="InvalidTime" Color="#FF9898" />
+
+    <Style x:Key="TabBanner" TargetType="Border">
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Background" Value="{DynamicResource AccentBanner}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ChartAccent}" />
+        <Setter Property="BorderThickness" Value="0,3,0,0" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style x:Key="Panel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style x:Key="PanelHeading" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource PanelHeaderBrush}" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="CornerRadius" Value="6,6,0,0" />
+    </Style>
+    <Style x:Key="Divider" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="Padding" Value="14,0,8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Caption" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource CaptionBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#F2F4F6" />
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="BrowserItem" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="#F2F4F6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border BorderBrush="{DynamicResource RowBorder}" BorderThickness="0,1,0,0">
+                        <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="3,0,0,0" Padding="8,9,12,9">
+                            <ContentPresenter />
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentHover}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentSelection}" />
+                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource TrackAccent}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="View" TargetType="DockPanel">
+        <Setter Property="Margin" Value="12,8,12,12" />
+        <Setter Property="TextElement.Foreground" Value="#F2F4F6" />
+        <Setter Property="TextElement.FontSize" Value="14" />
+    </Style>
+    <Style x:Key="SelectionLabel" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TrackAccent}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="SelectionTitle" TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="Margin" Value="0,4,0,2" />
+    </Style>
+    <Style x:Key="ListHeader" TargetType="DockPanel">
+        <Setter Property="Background" Value="{DynamicResource ColumnHeader}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource CaptionBrush}" />
+        <Setter Property="TextElement.FontSize" Value="13" />
+    </Style>
+    <Style x:Key="HistoryList" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        <Setter Property="IsSynchronizedWithCurrentItem" Value="False" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource BrowserItem}" />
+    </Style>
+    <Style x:Key="HistoryTable" TargetType="DataGrid">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="RowBackground" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="Foreground" Value="#F2F4F6" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource RowBorder}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="ColumnHeaderHeight" Value="32" />
+        <Setter Property="ColumnHeaderStyle">
+            <Setter.Value>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="{DynamicResource ColumnHeader}" />
+                    <Setter Property="Foreground" Value="{DynamicResource CaptionBrush}" />
+                    <Setter Property="FontSize" Value="13" />
+                    <Setter Property="Padding" Value="6,0" />
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="CellStyle">
+            <Setter.Value>
+                <Style TargetType="DataGridCell">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="DataGridCell">
+                                <Border Padding="6,0" Background="{TemplateBinding Background}">
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource AccentSelection}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="SettingsPanel" TargetType="GroupBox">
+        <Setter Property="Foreground" Value="#F2F4F6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GroupBox">
+                    <Border Style="{StaticResource Panel}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Style="{StaticResource PanelHeading}">
+                                <TextBlock Style="{StaticResource Heading}" Text="{TemplateBinding Header}" />
+                            </Border>
+                            <ContentPresenter Margin="14,12" />
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
