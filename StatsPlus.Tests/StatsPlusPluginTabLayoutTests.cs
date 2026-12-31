@@ -73,6 +73,60 @@ namespace StatsPlus.Tests
         }
 
         [STATestMethod]
+        public void SettingsControl_UsesLocalAffinityAccentsForBothBrowsers()
+        {
+            SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, DateTime.UtcNow);
+            StatsPlusPlugin plugin = CreateInitializedPlugin();
+            Control control = plugin.GetWPFSettingsControl(_pluginManager);
+
+            foreach (StatsPlusTab view in plugin.TopLevelTabs.Take(2))
+            {
+                plugin.SelectedTopLevelTab = view;
+                Render(control);
+                var browser = Descendants<ListBox>(control).Single();
+                var selected = (ListBoxItem)browser.ItemContainerGenerator.ContainerFromIndex(0);
+                Assert.IsTrue(selected.IsSelected);
+                var highlight = Descendants<Border>(selected).Single(border => border.BorderThickness.Left == 3);
+                Assert.AreEqual("#FFC2FB57", highlight.BorderBrush.ToString());
+                Assert.AreEqual("#FF3B502A", highlight.Background.ToString());
+                var table = Descendants<DataGrid>(control).Single();
+                Assert.AreEqual("#FF292D29", table.RowBackground.ToString());
+                if (view is StatsPlusLeaderboardTab)
+                {
+                    var car = Descendants<Button>(table).Single(button => Equals(button.Content, "BMW"));
+                    Assert.AreEqual("#FFC4ADFF", car.Foreground.ToString());
+                }
+            }
+        }
+
+        [STATestMethod]
+        public void History_LapColumnsFitAtNarrowWidth()
+        {
+            DateTime start = new DateTime(2026, 8, 23, 12, 0, 0, DateTimeKind.Utc);
+            for (int i = 0; i < 8; i++)
+            {
+                SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, start.AddMinutes(2 * i), i + 1);
+            }
+            StatsPlusPlugin plugin = CreateInitializedPlugin();
+            Control control = plugin.GetWPFSettingsControl(_pluginManager);
+            Render(control, 760);
+
+            var table = Descendants<DataGrid>(control).Single();
+            var scroll = Descendants<ScrollViewer>(table).First();
+            Assert.IsTrue(scroll.ScrollableHeight > 0);
+            Assert.AreEqual(0.0, scroll.ScrollableWidth, 1.0);
+            Assert.IsTrue(Descendants<TextBlock>(table).Any(block => block.Text == "2026-08-23\n12:14:00Z"));
+        }
+
+        private static void Render(Control control, double width = 1000)
+        {
+            control.Measure(new Size(width, 680));
+            control.Arrange(new Rect(0, 0, width, 680));
+            control.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            control.UpdateLayout();
+        }
+
+        [STATestMethod]
         public void HistoryControls_OpenSelectedLayoutAndDrillIntoRankedCar()
         {
             DateTime start = new DateTime(2026, 8, 23, 12, 0, 0, DateTimeKind.Utc);
@@ -83,44 +137,36 @@ namespace StatsPlus.Tests
             StatsPlusPlugin plugin = CreateInitializedPlugin();
             Control control = plugin.GetWPFSettingsControl(_pluginManager);
 
-            void Render()
-            {
-                control.Measure(new Size(1000, 680));
-                control.Arrange(new Rect(0, 0, 1000, 680));
-                control.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-                control.UpdateLayout();
-            }
-
-            Render();
+            Render(control);
             var tabs = Descendants<TabControl>(control).First();
             Assert.AreEqual(3, tabs.Items.Count);
             Descendants<ComboBox>(control).Single(box => box.Name == "CarFilter").SelectedValue = "BMW";
-            Render();
+            Render(control);
             Assert.AreEqual("BMW", plugin.SelectedTrackLaps.Single().CarModel);
             Assert.AreEqual("BMW", Descendants<ComboBox>(control).Single(box => box.Name == "CarFilter").SelectedValue);
             tabs.SelectedIndex = 1;
-            Render();
+            Render(control);
             var ranking = Descendants<DataGrid>(control).Single();
             Assert.AreEqual(2, ranking.Items.Count);
             plugin.SelectedGameHistoryTab.LeaderboardTrack = "Spa - East";
             plugin.RefreshStoredTrackSummaries();
-            Render();
+            Render(control);
             Assert.AreEqual(1, tabs.SelectedIndex);
             Assert.AreEqual("Spa - East", plugin.SelectedGameHistoryTab.LeaderboardTrack);
             Assert.AreEqual(1, ranking.Items.Count);
             Assert.AreEqual("BMW", plugin.SelectedGameHistoryTab.CarFilter);
             plugin.SelectedGameHistoryTab.LeaderboardTrack = "Spa - GP";
-            Render();
+            Render(control);
             var audi = Descendants<Button>(ranking).Single(button => Equals(button.Content, "Audi"));
             audi.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Render();
+            Render(control);
             Assert.AreEqual(0, tabs.SelectedIndex);
             Assert.AreEqual("Spa - GP", Descendants<ComboBox>(control).Single(box => box.Name == "TrackFilter").SelectedValue);
             Assert.AreEqual("Audi", Descendants<ComboBox>(control).Single(box => box.Name == "CarFilter").SelectedValue);
             Assert.AreEqual(122.0, plugin.SelectedTrackLaps.Single().LapTimeSeconds);
             plugin.SetLapValidity(plugin.SelectedTrackLaps.Single(), false);
             tabs.SelectedIndex = 1;
-            Render();
+            Render(control);
             Assert.AreEqual("BMW", plugin.SelectedGameHistoryTab.LeaderboardRows.Single().Summary.CarModel);
         }
 

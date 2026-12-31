@@ -51,8 +51,8 @@ namespace StatsPlus.Tests
 
             StringAssert.Contains(xaml, "Text=\"{Binding BestLapSeconds, Converter={StaticResource TimeSpanSecondsFormatter}}\"");
             StringAssert.Contains(xaml, "Binding=\"{Binding IsBestLapValid}\" Value=\"False\"");
-            StringAssert.Contains(xaml, "Property=\"Foreground\" Value=\"LimeGreen\"");
-            StringAssert.Contains(xaml, "Property=\"Foreground\" Value=\"Red\"");
+            StringAssert.Contains(xaml, "Property=\"Foreground\" Value=\"{DynamicResource TrackAccent}\"");
+            StringAssert.Contains(xaml, "Property=\"Foreground\" Value=\"{DynamicResource InvalidTime}\"");
         }
 
         [TestMethod]
@@ -64,7 +64,7 @@ namespace StatsPlus.Tests
 
             Assert.IsFalse(historyTemplate.Contains("Click=\"ClearSelectedGameButton_Click\""));
             Assert.IsFalse(historyTemplate.Contains("Click=\"ClearAllDataButton_Click\""));
-            StringAssert.Contains(settingsTemplate, "Title=\"Data Management\"");
+            StringAssert.Contains(settingsTemplate, "Header=\"Data Management\"");
             StringAssert.Contains(settingsTemplate, "ItemsSource=\"{Binding DataContext.GameHistoryTabs, ElementName=Root}\"");
             Assert.IsFalse(settingsTemplate.Contains("SelectedItem=\"{Binding DataContext.SelectedGameHistoryTab, ElementName=Root, Mode=TwoWay}\""));
             StringAssert.Contains(settingsTemplate, "CommandParameter=\"{Binding GameName}\"");
@@ -78,9 +78,9 @@ namespace StatsPlus.Tests
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
             string settingsTemplate = ExtractTemplate(xaml, "local:StatsPlusSettingsTab");
 
-            StringAssert.Contains(settingsTemplate, "Title=\"Game Options\"");
-            Assert.IsFalse(settingsTemplate.Contains("Title=\"Enabled Games\""));
-            Assert.IsFalse(settingsTemplate.Contains("Title=\"Debug Logging\""));
+            StringAssert.Contains(settingsTemplate, "Header=\"Game Options\"");
+            Assert.IsFalse(settingsTemplate.Contains("Header=\"Enabled Games\""));
+            Assert.IsFalse(settingsTemplate.Contains("Header=\"Debug Logging\""));
             StringAssert.Contains(settingsTemplate, "Text=\"Record laps\"");
             StringAssert.Contains(settingsTemplate, "Text=\"Debug logs\"");
             StringAssert.Contains(settingsTemplate, "ItemsSource=\"{Binding DataContext.GameOptions, ElementName=Root}\"");
@@ -90,14 +90,13 @@ namespace StatsPlus.Tests
         }
 
         [TestMethod]
-        public void SettingsTemplate_ShowsPluginVersionInAboutSection()
+        public void SettingsTemplate_ShowsPluginVersionAndDatabaseInBanner()
         {
             string xaml = File.ReadAllText(FindSettingsControlXamlPath());
             string settingsTemplate = ExtractTemplate(xaml, "local:StatsPlusSettingsTab");
-            string aboutSection = ExtractSection(settingsTemplate, "About");
-
-            StringAssert.Contains(aboutSection, "Text=\"Version\"");
-            StringAssert.Contains(aboutSection, "Text=\"{Binding DataContext.PluginVersionDisplay, ElementName=Root}\"");
+            StringAssert.Contains(settingsTemplate, "Text=\"Version\"");
+            StringAssert.Contains(settingsTemplate, "Text=\"{Binding DataContext.PluginVersionDisplay, ElementName=Root}\"");
+            StringAssert.Contains(settingsTemplate, "Text=\"{Binding DataContext.DatabasePath, ElementName=Root}\"");
         }
 
         [TestMethod]
@@ -138,7 +137,7 @@ namespace StatsPlus.Tests
             StringAssert.Contains(recordedLapsSection, "IsChecked=\"{Binding IsValid, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\"");
             StringAssert.Contains(recordedLapsSection, "Click=\"LapValidityCheckBox_Click\"");
             StringAssert.Contains(recordedLapsSection, "IsReadOnly=\"True\" Binding=\"{Binding LapNumber}\"");
-            StringAssert.Contains(recordedLapsSection, "IsReadOnly=\"True\" Binding=\"{Binding TimestampUtc, StringFormat={}{0:u}}\"");
+            StringAssert.Contains(recordedLapsSection, "IsReadOnly=\"True\" Binding=\"{Binding TimestampUtc,");
         }
 
         private static string ExtractTemplate(string xaml, string dataType)
@@ -149,18 +148,6 @@ namespace StatsPlus.Tests
 
             int end = FindMatchingDataTemplateEnd(xaml, start);
             Assert.IsTrue(end > start, $"Could not find end of template for {dataType}.");
-
-            return xaml.Substring(start, end - start);
-        }
-
-        private static string ExtractSection(string xaml, string title)
-        {
-            string marker = $"<styles:SHSection Title=\"{title}\">";
-            int start = xaml.IndexOf(marker, StringComparison.Ordinal);
-            Assert.IsTrue(start >= 0, $"Could not find section {title}.");
-
-            int end = xaml.IndexOf("</styles:SHSection>", start, StringComparison.Ordinal);
-            Assert.IsTrue(end > start, $"Could not find end of section {title}.");
 
             return xaml.Substring(start, end - start);
         }
