@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -11,6 +12,26 @@ namespace StatsPlus
         {
             _plugin = plugin;
             InitializeComponent();
+            ApplyTheme();
+            PropertyChangedEventManager.AddHandler(plugin.Settings, ThemeChanged, nameof(PluginSettings.UseClassicTheme));
+        }
+
+        private void ThemeChanged(object sender, PropertyChangedEventArgs e)
+        {
+            ApplyTheme();
+        }
+
+        private void ApplyTheme()
+        {
+            var classicTheme = (ResourceDictionary)Resources["ClassicTheme"];
+            if (_plugin.Settings.UseClassicTheme)
+            {
+                Resources.MergedDictionaries.Add(classicTheme);
+            }
+            else
+            {
+                Resources.MergedDictionaries.Remove(classicTheme);
+            }
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)

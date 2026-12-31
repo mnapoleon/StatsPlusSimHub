@@ -10,6 +10,10 @@ Select a combination to see its best time, car class, last session date, and rec
 
 **Track leaderboard** opens on the layout selected in History. Pick another layout on the left to compare the fastest valid lap for every car there, regardless of the History filters. Equal times share a position. Select a car name to open its exact layout and car in History, or return using the **History** tab to keep your filters.
 
+## Color theme
+
+In **Settings → General → Color theme**, choose **Lime and lavender** (default) or **Classic blue and orange**. All StatsPlus tabs update immediately. Click **Save settings** to keep your choice. **Reset defaults** resets all settings, including the theme.
+
 ## Current Storage Model
 
 Runtime lap history is stored in LiteDB:

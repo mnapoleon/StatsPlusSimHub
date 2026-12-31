@@ -6,6 +6,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:StatsPlus"
              xmlns:styles="clr-namespace:SimHub.Plugins.Styles;assembly=SimHub.Plugins"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              Background="#242424"
              mc:Ignorable="d">
     <UserControl.Resources>
@@ -13,6 +14,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="SettingsStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary x:Key="ClassicTheme" Source="ClassicTheme.xaml" />
             <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <local:TimeSpanSecondsFormatter x:Key="TimeSpanSecondsFormatter" />
 
@@ -388,6 +390,30 @@
                                 <TextBlock Text="Custom label" Style="{StaticResource Caption}" />
                                 <TextBox Margin="0,4,0,14" MinHeight="28" VerticalContentAlignment="Center"
                                          Text="{Binding DataContext.Settings.CustomLabel, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Border Height="1" Background="{DynamicResource PanelBorder}" Margin="0,0,0,14" />
+                                <TextBlock Text="Color theme" Style="{StaticResource Heading}" />
+                                <ComboBox x:Name="ThemePicker" AutomationProperties.Name="Color theme"
+                                          Margin="0,8,0,14" MinHeight="32"
+                                          SelectedItem="{Binding DataContext.Settings.UseClassicTheme, ElementName=Root, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse x:Name="TrackSwatch" Width="10" Height="10" Fill="#C2FB57" />
+                                                <Ellipse x:Name="CarSwatch" Width="10" Height="10" Fill="#C4ADFF" Margin="4,0,8,0" />
+                                                <TextBlock x:Name="ThemeLabel" Text="Lime and lavender" />
+                                            </StackPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding}" Value="True">
+                                                    <Setter TargetName="TrackSwatch" Property="Fill" Value="#56C9FC" />
+                                                    <Setter TargetName="CarSwatch" Property="Fill" Value="#FFBD73" />
+                                                    <Setter TargetName="ThemeLabel" Property="Text" Value="Classic blue and orange" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                    <sys:Boolean>False</sys:Boolean>
+                                    <sys:Boolean>True</sys:Boolean>
+                                </ComboBox>
                                 <StackPanel Orientation="Horizontal">
                                     <Button MinHeight="30" Width="100" Margin="0,0,10,0" Click="SaveButton_Click" Content="Save settings" />
                                     <Button MinHeight="30" Width="112" Click="ResetButton_Click" Content="Reset defaults" />

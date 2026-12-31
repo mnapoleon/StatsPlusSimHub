@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Match Affinity's lime and lavender palette within this view only. -->
+    <!-- ClassicTheme overrides the default brushes locally when selected. -->
     <SolidColorBrush x:Key="AccentBaseColorBrush" Color="#C2FB57" />
     <SolidColorBrush x:Key="AccentColorBrush" Color="#506831" />
     <SolidColorBrush x:Key="AccentColorBrush3" Color="#41572B" />
@@ -8,6 +8,7 @@
     <SolidColorBrush x:Key="HighlightBrush" Color="#B4EB51" />
     <SolidColorBrush x:Key="SelectedTabText" Color="#16200E" />
     <SolidColorBrush x:Key="TrackAccent" Color="#C2FB57" />
+    <SolidColorBrush x:Key="ChartAccent" Color="#C2FB57" />
     <SolidColorBrush x:Key="CarAccent" Color="#C4ADFF" />
     <SolidColorBrush x:Key="AccentLabel" Color="#D8FFA0" />
     <SolidColorBrush x:Key="AccentSelection" Color="#3B502A" />
@@ -25,7 +26,7 @@
     <Style x:Key="TabBanner" TargetType="Border">
         <Setter Property="Padding" Value="16,14" />
         <Setter Property="Background" Value="{DynamicResource AccentBanner}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource TrackAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ChartAccent}" />
         <Setter Property="BorderThickness" Value="0,3,0,0" />
         <Setter Property="CornerRadius" Value="6" />
     </Style>

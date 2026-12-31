@@ -100,6 +100,58 @@ namespace StatsPlus.Tests
         }
 
         [STATestMethod]
+        public void ThemePicker_UpdatesBothBrowsersAndRestoresDefaultOnReset()
+        {
+            SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, DateTime.UtcNow);
+            var plugin = CreateInitializedPlugin();
+            var control = plugin.GetWPFSettingsControl(_pluginManager);
+            var settings = plugin.TopLevelTabs.OfType<StatsPlusSettingsTab>().Single();
+            plugin.SelectedTopLevelTab = settings;
+            Render(control);
+
+            var picker = Descendants<ComboBox>(control).Single(box => box.Name == "ThemePicker");
+            Assert.AreEqual(false, picker.SelectedItem);
+            Assert.AreEqual(2, picker.Items.Count);
+            var banner = Descendants<Border>(control).Single(border => border.BorderThickness.Top == 3);
+            picker.SelectedIndex = 1;
+            Render(control);
+            Assert.AreEqual("#FF25323C", banner.Background.ToString());
+
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusHistoryTab>().Single();
+            Render(control);
+            Assert.AreEqual("#FF282B2E", Descendants<DataGrid>(control).Single().RowBackground.ToString());
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusLeaderboardTab>().Single();
+            Render(control);
+            var car = Descendants<Button>(control).Single(button => Equals(button.Content, "BMW"));
+            Assert.AreEqual("#FFFFBD73", car.Foreground.ToString());
+
+            plugin.SelectedTopLevelTab = settings;
+            Render(control);
+            plugin.ResetSettings();
+            Render(control);
+            Assert.AreEqual(false, Descendants<ComboBox>(control).Single(box => box.Name == "ThemePicker").SelectedItem);
+            Assert.AreEqual("#FFC2FB57", control.FindResource("TrackAccent").ToString());
+        }
+
+        [STATestMethod]
+        public void ThemePicker_SavedChoiceAppliesWhenPluginReopens()
+        {
+            var plugin = CreateInitializedPlugin();
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusSettingsTab>().Single();
+            var control = plugin.GetWPFSettingsControl(_pluginManager);
+            Render(control);
+            var picker = Descendants<ComboBox>(control).Single(box => box.Name == "ThemePicker");
+            picker.SelectedIndex = 1;
+            plugin.SaveSettings();
+            var saved = File.ReadAllText(Path.Combine(_tempDirectory, "PluginsData", "StatsPlus", "StatsPlus.settings.json"));
+            StringAssert.Contains(saved, "\"UseClassicTheme\": true");
+            plugin.End(_pluginManager);
+
+            var reopened = CreateInitializedPlugin().GetWPFSettingsControl(_pluginManager);
+            Assert.AreEqual("#FF56C9FC", reopened.FindResource("TrackAccent").ToString());
+        }
+
+        [STATestMethod]
         public void History_LapColumnsFitAtNarrowWidth()
         {
             DateTime start = new DateTime(2026, 8, 23, 12, 0, 0, DateTimeKind.Utc);

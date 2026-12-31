@@ -142,14 +142,10 @@ namespace StatsPlus.Tests
 
         private static string ExtractTemplate(string xaml, string dataType)
         {
-            string marker = $"<DataTemplate DataType=\"{{x:Type {dataType}}}\">";
-            int start = xaml.IndexOf(marker, StringComparison.Ordinal);
-            Assert.IsTrue(start >= 0, $"Could not find template for {dataType}.");
-
-            int end = FindMatchingDataTemplateEnd(xaml, start);
-            Assert.IsTrue(end > start, $"Could not find end of template for {dataType}.");
-
-            return xaml.Substring(start, end - start);
+            var document = XDocument.Parse(xaml);
+            var template = document.Descendants(document.Root.Name.Namespace + "DataTemplate")
+                .Single(element => (string)element.Attribute("DataType") == $"{{x:Type {dataType}}}");
+            return template.ToString();
         }
 
         private static string ExtractElementStart(string xaml, string elementName)
@@ -162,39 +158,6 @@ namespace StatsPlus.Tests
             Assert.IsTrue(end > start, $"Could not find end of {elementName} start tag.");
 
             return xaml.Substring(start, end - start);
-        }
-
-        private static int FindMatchingDataTemplateEnd(string xaml, int start)
-        {
-            int depth = 0;
-            int position = start;
-
-            while (position >= 0 && position < xaml.Length)
-            {
-                int nextOpen = xaml.IndexOf("<DataTemplate", position, StringComparison.Ordinal);
-                int nextClose = xaml.IndexOf("</DataTemplate>", position, StringComparison.Ordinal);
-
-                if (nextClose < 0)
-                {
-                    return -1;
-                }
-
-                if (nextOpen >= 0 && nextOpen < nextClose)
-                {
-                    depth++;
-                    position = nextOpen + "<DataTemplate".Length;
-                    continue;
-                }
-
-                depth--;
-                position = nextClose + "</DataTemplate>".Length;
-                if (depth == 0)
-                {
-                    return position;
-                }
-            }
-
-            return -1;
         }
 
         private static string FindSettingsControlXamlPath()
