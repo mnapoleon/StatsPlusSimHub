@@ -27,3 +27,7 @@ jobs:
 
       - name: Test
         run: dotnet test .\StatsPlus.Tests\StatsPlus.Tests.csproj --configuration Release --no-build /p:UseSimHubSdkStubs=true /p:SimHubInstallPath=C:\does-not-exist
+
+      - name: Verify release package
+        shell: pwsh
+        run: .\.github\scripts\New-StatsPlusPackage.ps1 -ArchivePath (Join-Path $env:RUNNER_TEMP 'StatsPlus-ci.zip')

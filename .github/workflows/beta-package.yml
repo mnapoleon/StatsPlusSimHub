@@ -42,10 +42,9 @@ jobs:
           }
 
           "bump=$bump" >> $env:GITHUB_OUTPUT
-          "target_ref=${{ github.ref_name }}" >> $env:GITHUB_OUTPUT
           "target_sha=${{ github.sha }}" >> $env:GITHUB_OUTPUT
 
-      - name: Compute beta base version
+      - name: Compute beta version
         id: version
         shell: pwsh
         run: |
@@ -56,7 +55,6 @@ jobs:
           $versions = foreach ($tag in $tagNames) {
             if ($tag -match '^v(\d+)\.(\d+)\.(\d+)$') {
               [pscustomobject]@{
-                Tag = $tag
                 Major = [int]$matches[1]
                 Minor = [int]$matches[2]
                 Patch = [int]$matches[3]
@@ -68,7 +66,6 @@ jobs:
           $targetVersions = foreach ($tag in $targetTagNames) {
             if ($tag -match '^v(\d+)\.(\d+)\.(\d+)$') {
               [pscustomobject]@{
-                Tag = $tag
                 Major = [int]$matches[1]
                 Minor = [int]$matches[2]
                 Patch = [int]$matches[3]
@@ -80,7 +77,6 @@ jobs:
             $current = $targetVersions |
               Sort-Object Major, Minor, Patch |
               Select-Object -Last 1
-            $nextTag = $current.Tag
             $nextVersion = "$($current.Major).$($current.Minor).$($current.Patch)"
           } else {
             if ($versions) {
@@ -114,15 +110,13 @@ jobs:
               }
             }
 
-            $nextTag = "v$major.$minor.$patch"
             $nextVersion = "$major.$minor.$patch"
           }
 
-          $betaLabel = "$nextTag-beta.${{ github.run_number }}"
+          $betaVersion = "$nextVersion-beta.${{ github.run_number }}"
 
-          "tag=$nextTag" >> $env:GITHUB_OUTPUT
-          "version=$nextVersion" >> $env:GITHUB_OUTPUT
-          "beta_label=$betaLabel" >> $env:GITHUB_OUTPUT
+          "version=$betaVersion" >> $env:GITHUB_OUTPUT
+          "beta_label=v$betaVersion" >> $env:GITHUB_OUTPUT
 
       - name: Restore
         shell: pwsh
@@ -130,59 +124,18 @@ jobs:
 
       - name: Build plugin
         shell: pwsh
-        run: dotnet build .\StatsPlus\StatsPlus.csproj --configuration Release --no-restore /p:UseSimHubSdkStubs=true /p:SimHubInstallPath=C:\does-not-exist /p:Version=${{ steps.version.outputs.version }} /p:InformationalVersion=${{ steps.version.outputs.beta_label }}
+        run: dotnet build .\StatsPlus\StatsPlus.csproj --configuration Release --no-restore /p:UseSimHubSdkStubs=true /p:SimHubInstallPath=C:\does-not-exist /p:Version=${{ steps.version.outputs.version }} /p:InformationalVersion=${{ steps.version.outputs.version }}
 
       - name: Build beta archive
         id: archive
         shell: pwsh
         run: |
           $betaLabel = '${{ steps.version.outputs.beta_label }}'
-          $buildOutput = '.\StatsPlus\bin\Release\net48'
-          $artifactDir = Join-Path $env:RUNNER_TEMP 'statsplus-beta'
-          $stageDir = Join-Path $artifactDir 'payload'
           $assetName = "StatsPlus-$betaLabel.zip"
-          $assetPath = Join-Path $artifactDir $assetName
+          $assetPath = Join-Path $env:RUNNER_TEMP $assetName
           $hashName = "$assetName.sha256"
-          $hashPath = Join-Path $artifactDir $hashName
-
-          $requiredFiles = @(
-            'StatsPlus.dll'
-          )
-
-          foreach ($requiredFile in $requiredFiles) {
-            $requiredPath = Join-Path $buildOutput $requiredFile
-            if (-not (Test-Path -LiteralPath $requiredPath)) {
-              throw "Release output is missing required archive file: $requiredPath"
-            }
-          }
-
-          Remove-Item -LiteralPath $artifactDir -Recurse -Force -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
-
-          foreach ($requiredFile in $requiredFiles) {
-            $sourcePath = Join-Path $buildOutput $requiredFile
-            $destinationPath = Join-Path $stageDir $requiredFile
-            $destinationDir = Split-Path -Path $destinationPath -Parent
-
-            if (-not (Test-Path -LiteralPath $destinationDir)) {
-              New-Item -ItemType Directory -Path $destinationDir -Force | Out-Null
-            }
-
-            Copy-Item -LiteralPath $sourcePath -Destination $destinationPath -Force
-          }
-
-          Compress-Archive -Path (Join-Path $stageDir '*') -DestinationPath $assetPath -Force
-
-          if (-not (Test-Path -LiteralPath $assetPath)) {
-            throw "Beta archive was not created at $assetPath"
-          }
-
-          $hash = (Get-FileHash -LiteralPath $assetPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $assetName" | Set-Content -Path $hashPath -Encoding ascii
-
-          if (-not (Test-Path -LiteralPath $hashPath)) {
-            throw "Beta checksum file was not created at $hashPath"
-          }
+          $hashPath = "$assetPath.sha256"
+          .\.github\scripts\New-StatsPlusPackage.ps1 -ArchivePath $assetPath
 
           "asset_name=$assetName" >> $env:GITHUB_OUTPUT
           "asset_path=$assetPath" >> $env:GITHUB_OUTPUT
