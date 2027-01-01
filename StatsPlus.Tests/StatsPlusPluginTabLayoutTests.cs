@@ -100,6 +100,26 @@ namespace StatsPlus.Tests
         }
 
         [STATestMethod]
+        public void Leaderboard_CarNameMatchesRowTextWhenHostStylesButtons()
+        {
+            SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, DateTime.UtcNow);
+            var plugin = CreateInitializedPlugin();
+            plugin.SelectedTopLevelTab = plugin.TopLevelTabs.OfType<StatsPlusLeaderboardTab>().Single();
+            var control = plugin.GetWPFSettingsControl(_pluginManager);
+            var buttonStyle = new Style(typeof(Button));
+            buttonStyle.Setters.Add(new Setter(Control.FontFamilyProperty, new FontFamily("Courier New")));
+            buttonStyle.Setters.Add(new Setter(Control.FontSizeProperty, 20.0));
+            control.Resources[typeof(Button)] = buttonStyle;
+            Render(control);
+
+            var row = Descendants<DataGridRow>(control).Single();
+            var position = Descendants<TextBlock>(row).Single(text => text.Text == "1");
+            var carName = Descendants<TextBlock>(row).Single(text => text.Text == "BMW");
+            Assert.AreEqual(position.FontFamily, carName.FontFamily);
+            Assert.AreEqual(position.FontSize, carName.FontSize);
+        }
+
+        [STATestMethod]
         public void ThemePicker_UpdatesBothBrowsersAndRestoresDefaultOnReset()
         {
             SeedLap("iRacing", "BMW", "Spa", "Spa - GP", 120, DateTime.UtcNow);
