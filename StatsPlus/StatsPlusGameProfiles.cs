@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using GameReaderCommon;
 
 namespace StatsPlus;
 
@@ -28,6 +29,8 @@ internal interface IStatsPlusGameProfile
     bool Matches(string gameName);
     bool IsRecordingEnabled(PluginSettings settings);
     bool UsesCapturedSectorsAsLapBoundaryEvidence { get; }
+    string GetLapDiagnostics(StatusDataBase data);
+    double GetBoundaryLapTimeEstimate(GameData data);
     string GetTrackDisplayName(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context);
     CircuitDisplayParts GetCircuitDisplayParts(string trackDisplayName);
     void InferSectorLayout(double lapTime, ref double sector1, ref double sector2, ref double sector3);
@@ -53,6 +56,7 @@ internal sealed class StatsPlusGameProfileRegistry
             new Automobilista2Profile(),
             new IRacingProfile(),
             new LeMansUltimateProfile(),
+            new ProjectMotorRacingProfile(),
             new RFactor2Profile(),
             new RaceRoomProfile()
         });
@@ -85,6 +89,8 @@ internal abstract class StatsPlusGameProfileBase : IStatsPlusGameProfile
     public bool Matches(string gameName) => _normalizedAliases.Contains(StatsPlusGameName.Normalize(gameName));
     public abstract bool IsRecordingEnabled(PluginSettings settings);
     public virtual bool UsesCapturedSectorsAsLapBoundaryEvidence => false;
+    public virtual string GetLapDiagnostics(StatusDataBase data) => string.Empty;
+    public virtual double GetBoundaryLapTimeEstimate(GameData data) => 0.0;
     public virtual string GetTrackDisplayName(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context) => rawTrackNameWithConfig ?? string.Empty;
     public virtual CircuitDisplayParts GetCircuitDisplayParts(string trackDisplayName) => SplitCircuitDisplay(trackDisplayName, "-");
 
@@ -280,6 +286,68 @@ internal sealed class LeMansUltimateProfile : StatsPlusGameProfileBase
     public LeMansUltimateProfile() : base("lmu", "Le Mans Ultimate", "LMU", "Le Mans Ultimate") { }
     public override bool IsRecordingEnabled(PluginSettings settings) => settings?.RecordLeMansUltimate == true;
     public override CircuitDisplayParts GetCircuitDisplayParts(string trackDisplayName) => SameCircuitAndLayoutDisplay(trackDisplayName);
+}
+
+internal sealed class ProjectMotorRacingProfile : StatsPlusGameProfileBase
+{
+    public ProjectMotorRacingProfile() : base("projectmotorracing", "Project Motor Racing", "Project Motor Racing") { }
+    public override bool IsRecordingEnabled(PluginSettings settings) => settings?.RecordProjectMotorRacing == true;
+    public override double GetBoundaryLapTimeEstimate(GameData data)
+    {
+        try
+        {
+            if (data?.OldData == null || data.NewData == null ||
+                data.NewData.CompletedLaps != data.OldData.CompletedLaps + 1 ||
+                data.NewData.LastLapTime > TimeSpan.Zero)
+            {
+                return 0.0;
+            }
+
+            object oldRaw = data.OldData.GetRawDataObject();
+            object newRaw = data.NewData.GetRawDataObject();
+            object oldState = oldRaw?.GetType().GetProperty("PlayerRaceState")?.GetValue(oldRaw);
+            object newState = newRaw?.GetType().GetProperty("PlayerRaceState")?.GetValue(newRaw);
+            if (oldState == null || newState == null)
+            {
+                return 0.0;
+            }
+
+            double oldTime = Convert.ToDouble(oldState.GetType().GetField("m_currentLapTime")?.GetValue(oldState));
+            double newTime = Convert.ToDouble(newState.GetType().GetField("m_currentLapTime")?.GetValue(newState));
+            object oldSector = oldState.GetType().GetField("m_currentSector")?.GetValue(oldState);
+            object newSector = newState.GetType().GetField("m_currentSector")?.GetValue(newState);
+            if (oldSector == null || newSector == null || Convert.ToInt32(oldSector) <= 0 ||
+                Convert.ToInt32(newSector) != 0 || double.IsNaN(oldTime) || double.IsInfinity(oldTime) ||
+                double.IsNaN(newTime) || double.IsInfinity(newTime) ||
+                oldTime <= 0 || newTime < 0 || newTime > 1 || oldTime <= newTime)
+            {
+                return 0.0;
+            }
+
+            return oldTime;
+        }
+        catch (Exception)
+        {
+            return 0.0;
+        }
+    }
+    public override string GetLapDiagnostics(StatusDataBase data)
+    {
+        try
+        {
+            object raw = data?.GetRawDataObject();
+            object extra = raw?.GetType().GetProperty("PlayerRaceStateExtra")?.GetValue(raw);
+            object state = raw?.GetType().GetProperty("PlayerRaceState")?.GetValue(raw);
+            object lastLap = extra?.GetType().GetProperty("LastLapTime")?.GetValue(extra);
+            object currentLap = state?.GetType().GetField("m_currentLapTime")?.GetValue(state);
+            object currentSector = state?.GetType().GetField("m_currentSector")?.GetValue(state);
+            return $"rawLastLap={lastLap ?? "missing"} rawCurrentLap={currentLap ?? "missing"} rawSector={currentSector ?? "missing"}";
+        }
+        catch (Exception)
+        {
+            return "rawLapTelemetry=unavailable";
+        }
+    }
 }
 
 internal sealed class RFactor2Profile : StatsPlusGameProfileBase

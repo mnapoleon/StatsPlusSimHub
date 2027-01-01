@@ -20,6 +20,10 @@ namespace StatsPlus.Tests
             Assert.AreEqual("iracing", registry.Resolve("iRacing").SettingsKey);
             Assert.AreEqual("lmu", registry.Resolve("LMU").SettingsKey);
             Assert.AreEqual("lmu", registry.Resolve("Le Mans Ultimate").SettingsKey);
+            Assert.AreEqual("projectmotorracing", registry.Resolve("Project Motor Racing").SettingsKey);
+            Assert.AreEqual("projectmotorracing", registry.Resolve("ProjectMotorRacing").SettingsKey);
+            Assert.AreEqual("Project Motor Racing", registry.Resolve("ProjectMotorRacing").DisplayName);
+            Assert.IsFalse(registry.Resolve("ProjectMotorRacing").UsesCapturedSectorsAsLapBoundaryEvidence);
             Assert.AreEqual("rfactor2", registry.Resolve("RFactor2").SettingsKey);
             Assert.AreEqual("raceroomracingexperience", registry.Resolve("R3E").SettingsKey);
             Assert.AreEqual(string.Empty, registry.Resolve("UnknownGame").SettingsKey);
@@ -116,7 +120,7 @@ namespace StatsPlus.Tests
             StatsPlusGameProfileRegistry registry = StatsPlusGameProfileRegistry.CreateDefault();
             IStatsPlusGameProfile[] profiles = registry.SupportedProfiles.ToArray();
 
-            Assert.AreEqual(8, profiles.Length);
+            Assert.AreEqual(9, profiles.Length);
             Assert.IsTrue(profiles.All(profile => !string.IsNullOrWhiteSpace(profile.SettingsKey)));
             Assert.IsTrue(profiles.All(profile => !string.IsNullOrWhiteSpace(profile.DisplayName)));
             Assert.AreEqual(

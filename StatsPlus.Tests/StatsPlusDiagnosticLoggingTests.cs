@@ -68,6 +68,26 @@ namespace StatsPlus.Tests
         }
 
         [TestMethod]
+        public void ProjectMotorRacing_RequiresBothFlagsAndUsesCanonicalLog()
+        {
+            StatsPlusPlugin plugin = CreatePluginWithDiagnosticPath();
+            string path = Path.Combine(_tempDirectory, "StatsPlus.diagnostics.projectmotorracing.log");
+            plugin.Settings.GameDebugLogging["projectmotorracing"] = true;
+            InvokeWriteDiagnosticLog(plugin, "ProjectMotorRacing", "FIRST", "detail");
+            Assert.IsFalse(File.Exists(path));
+            plugin.Settings.EnableDebugLogging = true;
+            plugin.Settings.GameDebugLogging["projectmotorracing"] = false;
+            InvokeWriteDiagnosticLog(plugin, "Project Motor Racing", "SECOND", "detail");
+            Assert.IsFalse(File.Exists(path));
+            plugin.Settings.GameDebugLogging["projectmotorracing"] = true;
+            InvokeWriteDiagnosticLog(plugin, "ProjectMotorRacing", "THIRD", "detail");
+            InvokeWriteDiagnosticLog(plugin, "Project Motor Racing", "FOURTH", "detail");
+            string log = File.ReadAllText(path);
+            StringAssert.Contains(log, "THIRD detail");
+            StringAssert.Contains(log, "FOURTH detail");
+        }
+
+        [TestMethod]
         public void GetDiagnosticLogPath_UsesRaceRoomCanonicalKey()
         {
             StatsPlusPlugin plugin = CreatePluginWithDiagnosticPath();

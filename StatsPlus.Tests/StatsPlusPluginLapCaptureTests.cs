@@ -323,6 +323,90 @@ namespace StatsPlus.Tests
             StringAssert.Contains(log, "lap=1");
         }
 
+        [TestMethod]
+        public void DataUpdate_ProjectMotorRacingRecordsDelayedLapOnlyOnce()
+        {
+            var plugin = CreateInitializedPlugin();
+            SendUpdate(plugin, _pluginManager, 0, 0, 0, 0, gameName: "ProjectMotorRacing", carModel: "Test Car", trackName: "Test Track", trackNameWithConfig: "Test Track-GP");
+            SendUpdate(plugin, _pluginManager, 0, 1, 0, 0, 28, 31, gameName: "ProjectMotorRacing", carModel: "Test Car", trackName: "Test Track", trackNameWithConfig: "Test Track-GP");
+            Assert.AreEqual(0, plugin.SessionLapCount);
+            SendUpdate(plugin, _pluginManager, 1, 1, 0, 90, gameName: "ProjectMotorRacing", carModel: "Test Car", trackName: "Test Track", trackNameWithConfig: "Test Track-GP");
+            SendUpdate(plugin, _pluginManager, 1, 1, 90, 90, gameName: "ProjectMotorRacing", carModel: "Test Car", trackName: "Test Track", trackNameWithConfig: "Test Track-GP");
+            Assert.AreEqual(1, plugin.SessionLapCount);
+            Assert.AreEqual(90.0, plugin.AllTimeBestLapSeconds, 0.001);
+            var tab = plugin.GameHistoryTabs.Single();
+            Assert.AreEqual("ProjectMotorRacing", tab.GameName);
+            plugin.SelectedTrackSummary = tab.Tracks.Single();
+            var lap = plugin.SelectedTrackLaps.Single();
+            Assert.AreEqual(28.0, lap.Sector1Seconds, 0.001);
+            Assert.AreEqual(31.0, lap.Sector2Seconds, 0.001);
+            Assert.AreEqual(31.0, lap.Sector3Seconds, 0.001);
+            SendUpdate(plugin, _pluginManager, 1, 0, 90, 0, gameName: "ProjectMotorRacing", carModel: "Test Car", trackName: "Test Track", trackNameWithConfig: "Test Track-GP");
+            SendUpdate(plugin, _pluginManager, 0, 1, 0, 90, gameName: "ProjectMotorRacing", carModel: "Test Car", trackName: "Test Track", trackNameWithConfig: "Test Track-GP");
+            SendUpdate(plugin, _pluginManager, 1, 1, 90, 90, gameName: "ProjectMotorRacing", carModel: "Test Car", trackName: "Test Track", trackNameWithConfig: "Test Track-GP");
+            Assert.AreEqual(1, plugin.SelectedTrackLaps.Count);
+        }
+
+        [TestMethod]
+        public void DataUpdate_ProjectMotorRacingDisabledDoesNotRecordLap()
+        {
+            var plugin = CreateInitializedPlugin();
+            plugin.Settings.RecordProjectMotorRacing = false;
+            SendUpdate(plugin, _pluginManager, 0, 1, 0, 90, gameName: "Project Motor Racing");
+            SendUpdate(plugin, _pluginManager, 1, 1, 90, 90, gameName: "Project Motor Racing");
+            Assert.AreEqual(0, plugin.SessionLapCount);
+            Assert.AreEqual(0, plugin.GameHistoryTabs.Count);
+        }
+
+        [TestMethod]
+        public void DataUpdate_ProjectMotorRacingUsesLastCurrentLapSampleAtRollover()
+        {
+            var plugin = CreateInitializedPlugin();
+            var before = CreateStatusData(0, 0, 28, 14, "A110 GT4", "Lime Rock Park", "Lime Rock Park-Road Course");
+            var after = CreateStatusData(1, 0, 0, 0, "A110 GT4", "Lime Rock Park", "Lime Rock Park-Road Course");
+            before.RawData = new PmrRaw { PlayerRaceState = new PmrState { m_currentLapTime = 57.41111f, m_currentSector = 2 } };
+            after.RawData = new PmrRaw { PlayerRaceState = new PmrState { m_currentLapTime = 0.009535655f, m_currentSector = 0 } };
+            var data = new GameData { GameRunning = true, GameName = "ProjectMotorRacing", OldData = before, NewData = before };
+            plugin.DataUpdate(_pluginManager, ref data);
+            data.NewData = after;
+            plugin.DataUpdate(_pluginManager, ref data);
+            data.OldData = after;
+            plugin.DataUpdate(_pluginManager, ref data);
+            Assert.AreEqual(1, plugin.SessionLapCount);
+            Assert.AreEqual(57.41111, plugin.AllTimeBestLapSeconds, 0.001);
+            plugin.DataUpdate(_pluginManager, ref data);
+            Assert.AreEqual(1, plugin.SessionLapCount);
+        }
+
+        [TestMethod]
+        public void ProjectMotorRacingEstimate_RequiresLapAndTimerRollover()
+        {
+            var profile = StatsPlusGameProfileRegistry.CreateDefault().Resolve("ProjectMotorRacing");
+            var oldData = CreateStatusData(1, 0);
+            var newData = CreateStatusData(0, 0);
+            oldData.RawData = new PmrRaw { PlayerRaceState = new PmrState { m_currentLapTime = 57, m_currentSector = 2 } };
+            newData.RawData = new PmrRaw { PlayerRaceState = new PmrState { m_currentLapTime = 0, m_currentSector = 0 } };
+            var data = new GameData { OldData = oldData, NewData = newData };
+            Assert.AreEqual(0.0, profile.GetBoundaryLapTimeEstimate(data));
+            newData.CompletedLaps = 2;
+            ((PmrRaw)newData.RawData).PlayerRaceState.m_currentSector = 2;
+            Assert.AreEqual(0.0, profile.GetBoundaryLapTimeEstimate(data));
+            ((PmrRaw)newData.RawData).PlayerRaceState.m_currentSector = 0;
+            newData.LastLapTime = TimeSpan.FromSeconds(58);
+            Assert.AreEqual(0.0, profile.GetBoundaryLapTimeEstimate(data));
+        }
+
+        private sealed class PmrRaw
+        {
+            public PmrState PlayerRaceState { get; set; }
+        }
+
+        private sealed class PmrState
+        {
+            public float m_currentLapTime;
+            public int m_currentSector;
+        }
+
         private static string ReadStoredCarClass(string databasePath)
         {
             using (var database = new LiteDatabase(databasePath))
@@ -396,9 +480,10 @@ namespace StatsPlus.Tests
 
         private sealed class TestStatusData : StatusDataBase
         {
+            public object RawData { get; set; }
             public override object GetRawDataObject()
             {
-                return new object();
+                return RawData ?? new object();
             }
         }
 

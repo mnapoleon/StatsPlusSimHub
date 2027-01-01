@@ -9,6 +9,33 @@ namespace StatsPlus.Tests
     public class StatsPlusDebugLoggingSettingsTests
     {
         [TestMethod]
+        public void ProjectMotorRacing_OptionsAndExistingSettingsRetainDefaults()
+        {
+            var settings = Newtonsoft.Json.JsonConvert.DeserializeObject<PluginSettings>("{\"RecordIRacing\":false}");
+            Assert.IsTrue(settings.RecordProjectMotorRacing);
+            Assert.IsFalse(settings.RecordIRacing);
+            settings.RecordProjectMotorRacing = false;
+            var restored = Newtonsoft.Json.JsonConvert.DeserializeObject<PluginSettings>(
+                Newtonsoft.Json.JsonConvert.SerializeObject(settings));
+            Assert.IsFalse(restored.RecordProjectMotorRacing);
+            Assert.IsFalse(restored.RecordIRacing);
+            restored.Reset();
+            Assert.IsTrue(restored.RecordProjectMotorRacing);
+
+            var plugin = new StatsPlusPlugin();
+            Invoke(plugin, "EnsureDefaultGameDebugLoggingSettings");
+            Invoke(plugin, "RefreshGameOptions");
+            object option = FindGameOption(plugin, "projectmotorracing");
+            Assert.IsTrue(GetProperty<bool>(option, "IsRecordingEnabled"));
+            Assert.IsFalse(GetProperty<bool>(option, "IsDebugLoggingEnabled"));
+            SetProperty(option, "IsRecordingEnabled", false);
+            SetProperty(option, "IsDebugLoggingEnabled", true);
+            Assert.IsFalse(plugin.Settings.RecordProjectMotorRacing);
+            Assert.IsTrue(plugin.Settings.GameDebugLogging["projectmotorracing"]);
+            Assert.IsFalse(StatsPlusGameProfileRegistry.CreateDefault().Resolve("ProjectMotorRacing").IsRecordingEnabled(plugin.Settings));
+        }
+
+        [TestMethod]
         public void NewSettings_DisablesDebugLoggingByDefault()
         {
             PluginSettings settings = new PluginSettings();

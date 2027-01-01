@@ -2,6 +2,10 @@
 
 StatsPlus is a SimHub plugin for recording and reviewing personal lap history. It tracks laps by game, car, and track variation, exposes personal-best properties back to SimHub, and provides a settings/history UI for reviewing stored laps.
 
+Project Motor Racing is supported. In the settings tab, enable debug logging globally and select Project Motor Racing to write its diagnostics to `PluginsData\StatsPlus\StatsPlus.diagnostics.projectmotorracing.log`.
+
+When Project Motor Racing supplies no completed lap time, StatsPlus estimates it from the final current-lap timer sample before the crossing. The estimate can be shorter than the actual lap by the time between telemetry samples.
+
 ## Current Storage Model
 
 Runtime lap history is stored in LiteDB:

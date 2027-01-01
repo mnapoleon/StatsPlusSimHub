@@ -15,6 +15,7 @@ namespace StatsPlus
         private bool _recordAutomobilista2 = true;
         private bool _recordIRacing = true;
         private bool _recordLeMansUltimate = true;
+        private bool _recordProjectMotorRacing = true;
         private bool _recordRFactor2 = true;
         private bool _recordR3E = true;
         private bool _enableDebugLogging;
@@ -158,6 +159,21 @@ namespace StatsPlus
             }
         }
 
+        public bool RecordProjectMotorRacing
+        {
+            get => _recordProjectMotorRacing;
+            set
+            {
+                if (_recordProjectMotorRacing == value)
+                {
+                    return;
+                }
+
+                _recordProjectMotorRacing = value;
+                OnPropertyChanged();
+            }
+        }
+
         public bool RecordRFactor2
         {
             get => _recordRFactor2;
@@ -229,6 +245,7 @@ namespace StatsPlus
             RecordAutomobilista2 = true;
             RecordIRacing = true;
             RecordLeMansUltimate = true;
+            RecordProjectMotorRacing = true;
             RecordRFactor2 = true;
             RecordR3E = true;
             EnableDebugLogging = false;

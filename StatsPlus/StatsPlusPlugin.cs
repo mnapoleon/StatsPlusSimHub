@@ -54,6 +54,7 @@ namespace StatsPlus
         private bool _pendingLapCapture;
         private int _pendingCompletedLapCount = -1;
         private double _pendingObservedLastLapSeconds = -1.0;
+        private double _pendingLapTimeEstimate;
         private bool _pendingLastLapTimeNeedsRefresh;
         private bool _completedLapCountResetSinceLastSavedLap;
         private string _lastPendingWaitReason = string.Empty;
@@ -1155,11 +1156,23 @@ namespace StatsPlus
                     "LAP BOUNDARY",
                     $"game={data.GameName} oldCompleted={data.OldData.CompletedLaps} newCompleted={data.NewData.CompletedLaps} oldLastLap={FormatTimeSpanSeconds(data.OldData.LastLapTime)} newLastLap={FormatTimeSpanSeconds(data.NewData.LastLapTime)} gameRunning={data.GameRunning} isValid={data.NewData.IsLapValid} car=\"{data.NewData.CarModel}\" track=\"{data.NewData.TrackName}\" trackConfig=\"{data.NewData.TrackNameWithConfig}\" pendingBefore={_pendingLapCapture} pendingLapBefore={_pendingCompletedLapCount}");
 
+                if (ShouldWriteDiagnosticLog(data.GameName))
+                {
+                    IStatsPlusGameProfile diagnosticProfile = _gameProfiles.Resolve(data.GameName);
+                    string oldDiagnostics = diagnosticProfile.GetLapDiagnostics(data.OldData);
+                    string newDiagnostics = diagnosticProfile.GetLapDiagnostics(data.NewData);
+                    if (!string.IsNullOrEmpty(oldDiagnostics) || !string.IsNullOrEmpty(newDiagnostics))
+                    {
+                        WriteDiagnosticLog(data.GameName, "LAP TELEMETRY", $"old=[{oldDiagnostics}] new=[{newDiagnostics}]");
+                    }
+                }
+
                 _pendingLapCapture = true;
                 _pendingCompletedLapCount = data.NewData.CompletedLaps;
                 _pendingObservedLastLapSeconds = ToSeconds(data.NewData.LastLapTime);
                 double previousLastLapSeconds = ToSeconds(data.OldData.LastLapTime);
                 IStatsPlusGameProfile profile = _gameProfiles.Resolve(data.GameName);
+                _pendingLapTimeEstimate = profile.GetBoundaryLapTimeEstimate(data);
                 bool hasProfileSectorEvidence =
                     profile.UsesCapturedSectorsAsLapBoundaryEvidence &&
                     (_capturedSector1 || _capturedSector2);
@@ -1203,6 +1216,11 @@ namespace StatsPlus
             }
 
             double lapTime = ToSeconds(data.NewData.LastLapTime);
+            if (lapTime <= 0 && _pendingLapTimeEstimate > 0)
+            {
+                lapTime = _pendingLapTimeEstimate;
+                _pendingLastLapTimeNeedsRefresh = false;
+            }
             if (lapTime <= 0)
             {
                 LogPendingWait("no-last-lap-time", data);
@@ -1303,6 +1321,7 @@ namespace StatsPlus
             _pendingLapCapture = false;
             _pendingCompletedLapCount = -1;
             _pendingObservedLastLapSeconds = -1.0;
+            _pendingLapTimeEstimate = 0.0;
             _pendingLastLapTimeNeedsRefresh = false;
             _lastPendingWaitReason = string.Empty;
         }
@@ -1593,6 +1612,8 @@ namespace StatsPlus
                     return Settings.RecordIRacing;
                 case "lmu":
                     return Settings.RecordLeMansUltimate;
+                case "projectmotorracing":
+                    return Settings.RecordProjectMotorRacing;
                 case "rfactor2":
                     return Settings.RecordRFactor2;
                 case "raceroomracingexperience":
@@ -1623,6 +1644,9 @@ namespace StatsPlus
                     break;
                 case "lmu":
                     Settings.RecordLeMansUltimate = isEnabled;
+                    break;
+                case "projectmotorracing":
+                    Settings.RecordProjectMotorRacing = isEnabled;
                     break;
                 case "rfactor2":
                     Settings.RecordRFactor2 = isEnabled;
