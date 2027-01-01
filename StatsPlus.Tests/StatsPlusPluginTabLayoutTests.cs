@@ -539,6 +539,131 @@ namespace StatsPlus.Tests
             Assert.AreEqual(122.0, plugin.GameHistoryTabs.Single().Tracks.Single().BestLapSeconds, 0.0001);
         }
 
+        [DataTestMethod]
+        [DataRow("RRRE", "Mid Ohio-Full", "Mid-Ohio Sports Car Course", "Full")]
+        [DataRow("R3E", "4246", "Circuit Paul Ricard", "Solution 1A-V2")]
+        [DataRow("RaceRoom Racing Experience", "interlagos-grand prix", "Autódromo José Carlos Pace", "Grand Prix")]
+        public void RaceRoom_ShippedMapPreservesCircuitAndLayout(string game, string key, string circuit, string layout)
+        {
+            SeedLap(game, "BMW", "original", key, 90, DateTime.UtcNow);
+            InstallRaceRoomMap();
+            var plugin = CreateInitializedPlugin();
+            var row = plugin.SelectedTrackSummary;
+            Assert.AreEqual(circuit + "-" + layout, row.TrackNameWithConfigDisplay);
+            Assert.AreEqual(circuit, row.CircuitNameDisplay);
+            Assert.AreEqual(layout, row.CircuitLayoutDisplay);
+            var lap = plugin.SelectedTrackLaps.Single();
+            Assert.AreEqual(key, lap.TrackNameWithConfig);
+            Assert.AreEqual(circuit, lap.CircuitNameDisplay);
+            Assert.AreEqual(layout, lap.CircuitLayoutDisplay);
+        }
+
+        [TestMethod]
+        public void RaceRoom_AliasesShareHistoryLeaderboardAndBestLapsByCar()
+        {
+            var start = new DateTime(2026, 10, 1, 12, 0, 0, DateTimeKind.Utc);
+            SeedLap("RRRE", "BMW", "Mid Ohio", "Mid Ohio-Full", 80, start);
+            SeedLap("RRRE", "BMW", "Mid-Ohio", "Mid-Ohio Sports Car Course-Full", 90, start.AddMinutes(2));
+            SeedLap("RRRE", "BMW", "Mid-Ohio", "1674", 70, start.AddMinutes(4), isValid: false);
+            SeedLap("RRRE", "Audi", "Mid-Ohio", "1674", 85, start);
+            SeedLap("RRRE", "BMW", "Mid Ohio", "Mid Ohio-Short", 50, start);
+            InstallRaceRoomMap();
+            var plugin = CreateInitializedPlugin();
+            var tab = plugin.SelectedGameHistoryTab;
+            Assert.AreEqual(3, tab.Tracks.Count);
+            Assert.AreEqual(2, tab.LeaderboardTracks.Count);
+            tab.TrackFilter = tab.LeaderboardTrack = "1674";
+            Assert.AreEqual(2, tab.FilteredTracks.Count);
+            var bmw = tab.FilteredTracks.Single(row => row.CarModel == "BMW");
+            Assert.AreEqual(3, bmw.LapCount);
+            Assert.AreEqual(start.AddMinutes(4), bmw.LastRecordedUtc);
+            Assert.AreEqual(80d, bmw.BestLapSeconds);
+            Assert.AreSame(bmw, tab.LeaderboardRows.First().Summary);
+            plugin.OpenCarHistory(bmw);
+            CollectionAssert.AreEqual(new[] { "1674", "Mid-Ohio Sports Car Course-Full", "Mid Ohio-Full" },
+                plugin.SelectedTrackLaps.Select(lap => lap.TrackNameWithConfig).ToArray());
+
+            var status = new TrackStatus { CarModel = "BMW", TrackName = "Mid-Ohio", TrackNameWithConfig = "1674" };
+            var data = new GameReaderCommon.GameData { GameName = "RRRE", GameRunning = true, NewData = status, OldData = status };
+            plugin.DataUpdate(_pluginManager, ref data);
+            Assert.AreEqual("Mid-Ohio Sports Car Course-Full", _pluginManager.Properties["StatsPlus.TrackName"]);
+            Assert.AreEqual(80d, _pluginManager.Properties["StatsPlus.AllTimeBestLapTime"]);
+            Assert.AreEqual(80d, _pluginManager.Properties["StatsPlus.PersonalBest.RRRE.BMW.1674"]);
+            plugin.SetLapValidity(plugin.SelectedTrackLaps.Single(lap => lap.IsBestLap), false);
+            Assert.AreEqual(90d, plugin.AllTimeBestLapSeconds);
+            Assert.AreEqual(90d, _pluginManager.Properties["StatsPlus.AllTimeBestLapTime"]);
+            Assert.AreEqual(90d, _pluginManager.Properties["StatsPlus.PersonalBest.RRRE.BMW.Mid_Ohio_Full"]);
+            Assert.AreEqual("Audi", plugin.SelectedGameHistoryTab.LeaderboardRows.First().Summary.CarModel);
+            Assert.AreEqual(3, plugin.SelectedTrackLaps.Count);
+        }
+
+        [TestMethod]
+        public void RaceRoom_EditingAnAliasAfterGameStopKeepsLivePropertiesClear()
+        {
+            SeedLap("RRRE", "BMW", "Mid Ohio", "Mid Ohio-Full", 80, DateTime.UtcNow);
+            SeedLap("RRRE", "BMW", "Mid Ohio", "1674", 90, DateTime.UtcNow);
+            InstallRaceRoomMap();
+            var plugin = CreateInitializedPlugin();
+            var status = new TrackStatus { CarModel = "BMW", TrackNameWithConfig = "1674" };
+            var data = new GameReaderCommon.GameData { GameName = "RRRE", GameRunning = true, NewData = status, OldData = status };
+            plugin.DataUpdate(_pluginManager, ref data);
+            data.GameRunning = false;
+            plugin.DataUpdate(_pluginManager, ref data);
+            plugin.SetLapValidity(plugin.SelectedTrackLaps.Single(lap => lap.IsBestLap), false);
+            Assert.AreEqual(90d, _pluginManager.Properties["StatsPlus.PersonalBest.RRRE.BMW.1674"]);
+            Assert.AreEqual(0d, _pluginManager.Properties["StatsPlus.AllTimeBestLapTime"]);
+        }
+
+        private sealed class TrackStatus : GameReaderCommon.StatusDataBase
+        {
+            public override object GetRawDataObject() => null;
+        }
+
+        [TestMethod]
+        public void RaceRoom_IdenticalLabelsDoNotMergeDistinctLayoutIds()
+        {
+            SeedLap("RRRE", "BMW", "A", "old", 80, DateTime.UtcNow);
+            SeedLap("RRRE", "BMW", "A", "new", 90, DateTime.UtcNow);
+            SeedLap("RRRE", "BMW", "A", "92", 85, DateTime.UtcNow);
+            File.WriteAllText(RaceRoomMapPath, @"{
+                ""91"": { ""circuit"": ""North-West"", ""layout"": ""Club-Short"", ""aliases"": ["" old "", ""OLD"", ""new""] },
+                ""92"": { ""circuit"": ""North-West"", ""layout"": ""Club-Short"" }
+            }");
+            var plugin = CreateInitializedPlugin();
+            var tab = plugin.SelectedGameHistoryTab;
+            Assert.AreEqual(2, tab.Tracks.Count);
+            tab.TrackFilter = "91";
+            Assert.AreEqual(2, plugin.SelectedTrackLaps.Count);
+            Assert.AreEqual(80d, tab.FilteredTracks.Single().BestLapSeconds);
+            tab.TrackFilter = "92";
+            Assert.AreEqual(85d, plugin.SelectedTrackLaps.Single().LapTimeSeconds);
+        }
+
+        [DataTestMethod]
+        [DataRow(null)]
+        [DataRow("{broken")]
+        [DataRow(@"{""91"":{""circuit"":""A"",""layout"":"" "",""aliases"":[""Test_Track-Club-Short""]}}")]
+        [DataRow(@"{""91"":{""circuit"":""A"",""layout"":""B""}}")]
+        public void RaceRoom_MissingInvalidOrUnknownMappingUsesRawName(string json)
+        {
+            const string key = "Test_Track-Club-Short";
+            SeedLap("RRRE", "BMW", "Test", key, 80, DateTime.UtcNow);
+            if (json != null) File.WriteAllText(RaceRoomMapPath, json);
+            var summary = CreateInitializedPlugin().SelectedTrackSummary;
+            Assert.AreEqual(key, summary.TrackNameWithConfigDisplay);
+            Assert.AreEqual("Test Track", summary.CircuitNameDisplay);
+            Assert.AreEqual("Club-Short", summary.CircuitLayoutDisplay);
+        }
+
+        private string RaceRoomMapPath => Path.Combine(_tempDirectory, "PluginsData", "StatsPlus", "rrre_track_id_map.json");
+
+        private void InstallRaceRoomMap()
+        {
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "PluginsData", "StatsPlus", "rrre_track_id_map.json");
+            Assert.IsTrue(File.Exists(path), "Expected the bundled map at " + path);
+            File.Copy(path, RaceRoomMapPath);
+        }
+
         private StatsPlusPlugin CreateInitializedPlugin()
         {
             _plugin = new StatsPlusPlugin();

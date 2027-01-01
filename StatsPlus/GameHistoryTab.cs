@@ -126,7 +126,7 @@ namespace StatsPlus
             {
                 _tracks = value ?? new List<StoredTrackSummary>();
                 OnPropertyChanged();
-                LeaderboardTracks = Options(_tracks, row => row.TrackNameWithConfig, row => row.TrackLabel);
+                LeaderboardTracks = Options(_tracks, row => row.TrackKey, row => row.TrackLabel);
                 _allCars = Options(_tracks, row => row.CarModel, row => row.CarModelDisplay);
                 OnPropertyChanged(nameof(LeaderboardTracks));
                 UpdateLeaderboard(_leaderboardTrack);
@@ -188,7 +188,7 @@ namespace StatsPlus
 
         public void ShowCarHistory(StoredTrackSummary summary)
         {
-            UpdateChoices(summary.TrackNameWithConfig, summary.CarModel);
+            UpdateChoices(summary.TrackKey, summary.CarModel);
             RestoreSearchState(string.Empty, HistorySearchField.AllFields);
         }
 
@@ -281,7 +281,7 @@ namespace StatsPlus
             _carFilter.Length == 0 || Identity.Equals(row.CarModel, _carFilter);
 
         private bool MatchesTrack(StoredTrackSummary row) =>
-            _trackFilter.Length == 0 || Identity.Equals(row.TrackNameWithConfig, _trackFilter);
+            _trackFilter.Length == 0 || Identity.Equals(row.TrackKey, _trackFilter);
 
         private void UpdateChoices(string track, string car, bool refresh = false)
         {
@@ -297,7 +297,7 @@ namespace StatsPlus
             _carFilter = CarOptions.FirstOrDefault(o => Identity.Equals(o.Key, car))?.Key ?? string.Empty;
             if (refresh || previousCar != _carFilter)
             {
-                TrackOptions = Choices(LeaderboardTracks, _tracks.Where(MatchesCar).Select(row => row.TrackNameWithConfig), "All tracks");
+                TrackOptions = Choices(LeaderboardTracks, _tracks.Where(MatchesCar).Select(row => row.TrackKey), "All tracks");
                 OnPropertyChanged(nameof(TrackOptions));
             }
             OnPropertyChanged(nameof(TrackFilter));
@@ -310,7 +310,7 @@ namespace StatsPlus
                 ?? LeaderboardTracks.FirstOrDefault();
             _leaderboardTrack = selected?.Key ?? string.Empty;
             LeaderboardTitle = selected?.Label ?? string.Empty;
-            var best = _tracks.Where(row => Identity.Equals(row.TrackNameWithConfig, _leaderboardTrack) &&
+            var best = _tracks.Where(row => Identity.Equals(row.TrackKey, _leaderboardTrack) &&
                     row.IsBestLapValid && row.BestLapSeconds > 0)
                 .GroupBy(row => row.CarModel, Identity)
                 .Select(group => group.OrderBy(row => row.BestLapSeconds).First())

@@ -1,0 +1,1428 @@
+{
+  "263": {
+    "circuit": "RaceRoom Raceway",
+    "layout": "Grand Prix",
+    "aliases": [
+      "RaceRoom Raceway-Grand Prix"
+    ]
+  },
+  "264": {
+    "circuit": "RaceRoom Raceway",
+    "layout": "Classic",
+    "aliases": [
+      "RaceRoom Raceway-Classic"
+    ]
+  },
+  "265": {
+    "circuit": "RaceRoom Raceway",
+    "layout": "Classic Sprint",
+    "aliases": [
+      "RaceRoom Raceway-Classic Sprint"
+    ]
+  },
+  "266": {
+    "circuit": "RaceRoom Raceway",
+    "layout": "Bridge",
+    "aliases": [
+      "RaceRoom Raceway-Bridge"
+    ]
+  },
+  "267": {
+    "circuit": "RaceRoom Raceway",
+    "layout": "National",
+    "aliases": [
+      "RaceRoom Raceway-National"
+    ]
+  },
+  "1671": {
+    "circuit": "Autodromo di Monza",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Autodromo di Monza-Grand Prix",
+      "Monza Circuit-Grand Prix"
+    ]
+  },
+  "1672": {
+    "circuit": "Autodromo di Monza",
+    "layout": "Junior",
+    "aliases": [
+      "Autodromo di Monza-Junior",
+      "Monza Circuit-Junior"
+    ]
+  },
+  "1674": {
+    "circuit": "Mid-Ohio Sports Car Course",
+    "layout": "Full",
+    "aliases": [
+      "Mid Ohio-Full",
+      "Mid-Ohio Sports Car Course-Full"
+    ]
+  },
+  "1675": {
+    "circuit": "Mid-Ohio Sports Car Course",
+    "layout": "Short",
+    "aliases": [
+      "Mid Ohio-Short",
+      "Mid-Ohio Sports Car Course-Short"
+    ]
+  },
+  "1676": {
+    "circuit": "Mid-Ohio Sports Car Course",
+    "layout": "Chicane",
+    "aliases": [
+      "Mid Ohio-Chicane",
+      "Mid-Ohio Sports Car Course-Chicane"
+    ]
+  },
+  "1678": {
+    "circuit": "Circuit Zandvoort - 2019",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit Zandvoort - 2019-Grand Prix"
+    ]
+  },
+  "1679": {
+    "circuit": "Circuit Zandvoort - 2019",
+    "layout": "Club",
+    "aliases": [
+      "Circuit Zandvoort - 2019-Club"
+    ]
+  },
+  "1680": {
+    "circuit": "Circuit Zandvoort - 2019",
+    "layout": "National",
+    "aliases": [
+      "Circuit Zandvoort - 2019-National"
+    ]
+  },
+  "1682": {
+    "circuit": "Lakeview Hillclimb",
+    "layout": "Full Run",
+    "aliases": [
+      "Lakeview Hillclimb-Full Run"
+    ]
+  },
+  "1684": {
+    "circuit": "Circuit Zolder",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit Zolder-Grand Prix"
+    ]
+  },
+  "1691": {
+    "circuit": "Nürburgring",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Nürburgring - Grand Prix-Grand Prix",
+      "Nürburgring-Grand Prix"
+    ]
+  },
+  "1693": {
+    "circuit": "Hockenheimring - Modern",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Hockenheimring - Modern-Grand Prix",
+      "Hockenheimring-Grand Prix"
+    ]
+  },
+  "1709": {
+    "circuit": "RaceRoom Hillclimb",
+    "layout": "Full Run",
+    "aliases": [
+      "RaceRoom Hillclimb-Full Run"
+    ]
+  },
+  "1763": {
+    "circuit": "Hockenheimring - Modern",
+    "layout": "National",
+    "aliases": [
+      "Hockenheimring - Modern-National",
+      "Hockenheimring-National"
+    ]
+  },
+  "1764": {
+    "circuit": "Hockenheimring - Modern",
+    "layout": "Short",
+    "aliases": [
+      "Hockenheimring - Modern-Short",
+      "Hockenheimring-Short"
+    ]
+  },
+  "1778": {
+    "circuit": "Autodromo Internacional do Algarve",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Autodromo Internacional do Algarve-Grand Prix",
+      "Portimao Circuit-Grand Prix"
+    ]
+  },
+  "1783": {
+    "circuit": "Autodromo Internacional do Algarve",
+    "layout": "Moto",
+    "aliases": [
+      "Autodromo Internacional do Algarve-Moto",
+      "Portimao Circuit-Moto"
+    ]
+  },
+  "1784": {
+    "circuit": "Autodromo Internacional do Algarve",
+    "layout": "Chicane",
+    "aliases": [
+      "Autodromo Internacional do Algarve-Chicane",
+      "Portimao Circuit-Chicane"
+    ]
+  },
+  "1785": {
+    "circuit": "Autodromo Internacional do Algarve",
+    "layout": "Short",
+    "aliases": [
+      "Autodromo Internacional do Algarve-Short",
+      "Portimao Circuit-Short"
+    ]
+  },
+  "1841": {
+    "circuit": "Suzuka International Racing Course",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Suzuka Circuit-Grand Prix",
+      "Suzuka International Racing Course-Grand Prix"
+    ]
+  },
+  "1846": {
+    "circuit": "Mount Panorama Circuit",
+    "layout": "Mount Panorama",
+    "aliases": [
+      "Bathurst Circuit-Mount Panorama",
+      "Mount Panorama Circuit-Mount Panorama"
+    ]
+  },
+  "1850": {
+    "circuit": "Autódromo Internazionale Enzo e Dino Ferrari",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Autódromo Internazionale Enzo e Dino Ferrari-Grand Prix",
+      "Imola-Grand Prix"
+    ]
+  },
+  "1852": {
+    "circuit": "Indianapolis Motor Speedway - 2012",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Indianapolis 2012-Grand Prix",
+      "Indianapolis Motor Speedway - 2012-Grand Prix"
+    ]
+  },
+  "1854": {
+    "circuit": "Sonoma Raceway",
+    "layout": "WTCC",
+    "aliases": [
+      "Sonoma Raceway-WTCC"
+    ]
+  },
+  "1856": {
+    "circuit": "WeatherTech Raceway Laguna Seca - Modern",
+    "layout": "Grand Prix",
+    "aliases": [
+      "WeatherTech Raceway Laguna Seca - Modern-Grand Prix",
+      "WeatherTech Raceway Laguna Seca-Grand Prix"
+    ]
+  },
+  "1866": {
+    "circuit": "Hungaroring",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Hungaroring-Grand Prix"
+    ]
+  },
+  "2010": {
+    "circuit": "Nürburgring",
+    "layout": "Grand Prix Fast Chicane",
+    "aliases": [
+      "Nürburgring - Grand Prix-Grand Prix Fast Chicane",
+      "Nürburgring-Grand Prix Fast Chicane"
+    ]
+  },
+  "2011": {
+    "circuit": "Nürburgring - Grand Prix",
+    "layout": "Sprint Fast Chicane",
+    "aliases": [
+      "Nürburgring - Grand Prix-Sprint Fast Chicane",
+      "Nürburgring-Sprint Fast Chicane"
+    ]
+  },
+  "2012": {
+    "circuit": "Suzuka International Racing Course",
+    "layout": "East Course",
+    "aliases": [
+      "Suzuka Circuit-East Course",
+      "Suzuka International Racing Course-East Course"
+    ]
+  },
+  "2013": {
+    "circuit": "Suzuka International Racing Course",
+    "layout": "West Course",
+    "aliases": [
+      "Suzuka Circuit-West Course",
+      "Suzuka International Racing Course-West Course"
+    ]
+  },
+  "2014": {
+    "circuit": "Indianapolis Motor Speedway - 2012",
+    "layout": "Moto",
+    "aliases": [
+      "Indianapolis 2012-Moto",
+      "Indianapolis Motor Speedway - 2012-Moto"
+    ]
+  },
+  "2016": {
+    "circuit": "Sonoma Raceway",
+    "layout": "Sprint",
+    "aliases": [
+      "Sonoma Raceway-Sprint"
+    ]
+  },
+  "2024": {
+    "circuit": "Autódromo Fernanda Pires da Silva",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Autódromo Fernanda Pires da Silva-Grand Prix",
+      "Estoril Circuit-Grand Prix"
+    ]
+  },
+  "2026": {
+    "circuit": "Salzburgring",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Salzburgring-Grand Prix"
+    ]
+  },
+  "2027": {
+    "circuit": "Shanghai International Circuit",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Shanghai Circuit-Grand Prix",
+      "Shanghai International Circuit-Grand Prix"
+    ]
+  },
+  "2064": {
+    "circuit": "Automotodróm Slovakia Ring",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Automotodróm Slovakia Ring-Grand Prix",
+      "Slovakia Ring-Grand Prix"
+    ]
+  },
+  "2123": {
+    "circuit": "Guia Circuit",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Guia Circuit-Grand Prix",
+      "Macau-Grand Prix"
+    ]
+  },
+  "2181": {
+    "circuit": "Lakeview Hillclimb",
+    "layout": "Reverse",
+    "aliases": [
+      "Lakeview Hillclimb-Reverse"
+    ]
+  },
+  "2214": {
+    "circuit": "RaceRoom Hillclimb",
+    "layout": "Reverse",
+    "aliases": [
+      "RaceRoom Hillclimb-Reverse"
+    ]
+  },
+  "2384": {
+    "circuit": "Motorsport Arena Oschersleben - Legacy",
+    "layout": "A Course",
+    "aliases": [
+      "Motorsport Arena Oschersleben - Legacy-A Course"
+    ]
+  },
+  "2468": {
+    "circuit": "DEKRA Lausitzring",
+    "layout": "DTM Short Course",
+    "aliases": [
+      "DEKRA Lausitzring - DEKRA Lausitzring-DTM Short Course",
+      "DEKRA Lausitzring-DTM Short Course"
+    ]
+  },
+  "2473": {
+    "circuit": "Moscow Raceway",
+    "layout": "Sprint",
+    "aliases": [
+      "Moscow Raceway-Sprint"
+    ]
+  },
+  "2518": {
+    "circuit": "Norisring",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Norisring-Grand Prix"
+    ]
+  },
+  "2520": {
+    "circuit": "Brands Hatch Circuit",
+    "layout": "Indy",
+    "aliases": [
+      "Brands Hatch Circuit - Indy-Indy",
+      "Brands Hatch Indy-Indy"
+    ]
+  },
+  "2556": {
+    "circuit": "Red Bull Ring Spielberg",
+    "layout": "Grand Prix Circuit",
+    "aliases": [
+      "Red Bull Ring Spielberg-Grand Prix Circuit"
+    ]
+  },
+  "2813": {
+    "circuit": "Nürburgring",
+    "layout": "Nordschleife",
+    "aliases": [
+      "Nordschleife-Nordschleife",
+      "Nürburgring - Nordschleife-Nordschleife"
+    ]
+  },
+  "2867": {
+    "circuit": "Circuit Paul Ricard",
+    "layout": "Solution 3C",
+    "aliases": [
+      "Circuit Paul Ricard-Solution 3C"
+    ]
+  },
+  "3291": {
+    "circuit": "DEKRA Lausitzring",
+    "layout": "Short Course",
+    "aliases": [
+      "DEKRA Lausitzring - DEKRA Lausitzring-Short Course",
+      "DEKRA Lausitzring-Short Course"
+    ]
+  },
+  "3377": {
+    "circuit": "Nürburgring - Grand Prix",
+    "layout": "Sprint",
+    "aliases": [
+      "Nürburgring - Grand Prix-Sprint",
+      "Nürburgring-Sprint"
+    ]
+  },
+  "3383": {
+    "circuit": "Moscow Raceway",
+    "layout": "Full",
+    "aliases": [
+      "Moscow Raceway-Full"
+    ]
+  },
+  "3464": {
+    "circuit": "Zhuhai International Circuit",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Zhuhai International Circuit-Grand Prix"
+    ]
+  },
+  "3538": {
+    "circuit": "Sachsenring",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Sachsenring-Grand Prix"
+    ]
+  },
+  "3683": {
+    "circuit": "Moscow Raceway",
+    "layout": "FIM",
+    "aliases": [
+      "Moscow Raceway-FIM"
+    ]
+  },
+  "3870": {
+    "circuit": "Circuit de Spa-Francorchamps - 2015",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - 2015-Grand Prix"
+    ]
+  },
+  "3912": {
+    "circuit": "Sonoma Raceway",
+    "layout": "Long",
+    "aliases": [
+      "Sonoma Raceway-Long"
+    ]
+  },
+  "3913": {
+    "circuit": "Sonoma Raceway",
+    "layout": "IRL",
+    "aliases": [
+      "Sonoma Raceway-IRL"
+    ]
+  },
+  "4039": {
+    "circuit": "Silverstone Circuit - Modern",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Silverstone Circuit - Modern-Grand Prix"
+    ]
+  },
+  "4041": {
+    "circuit": "Shanghai International Circuit",
+    "layout": "Intermediate (WTCC)",
+    "aliases": [
+      "Shanghai Circuit-Intermediate (WTCC)",
+      "Shanghai International Circuit-Intermediate (WTCC)"
+    ]
+  },
+  "4042": {
+    "circuit": "Shanghai International Circuit",
+    "layout": "West Long",
+    "aliases": [
+      "Shanghai Circuit-West Long",
+      "Shanghai International Circuit-West Long"
+    ]
+  },
+  "4246": {
+    "circuit": "Circuit Paul Ricard",
+    "layout": "Solution 1A-V2",
+    "aliases": [
+      "Circuit Paul Ricard-Solution 1A-V2"
+    ]
+  },
+  "4247": {
+    "circuit": "Circuit Paul Ricard",
+    "layout": "Solution 1C-V2",
+    "aliases": [
+      "Circuit Paul Ricard-Solution 1C-V2"
+    ]
+  },
+  "4248": {
+    "circuit": "Circuit Paul Ricard",
+    "layout": "Solution 2A short",
+    "aliases": [
+      "Circuit Paul Ricard-Solution 2A short"
+    ]
+  },
+  "4253": {
+    "circuit": "Chang International Circuit",
+    "layout": "Full Circuit",
+    "aliases": [
+      "Chang International Circuit-Full Circuit"
+    ]
+  },
+  "4542": {
+    "circuit": "Circuit de Spa-Francorchamps - 2015",
+    "layout": "Classic",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - 2015-Classic"
+    ]
+  },
+  "4543": {
+    "circuit": "Circuit de Spa-Francorchamps - 2015",
+    "layout": "Combined",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - 2015-Combined"
+    ]
+  },
+  "4944": {
+    "circuit": "Chang International Circuit",
+    "layout": "D Circuit",
+    "aliases": [
+      "Chang International Circuit-D Circuit"
+    ]
+  },
+  "4975": {
+    "circuit": "Nürburgring - Nordschleife",
+    "layout": "NLS",
+    "aliases": [
+      "Nordschleife-NLS",
+      "Nürburgring - Nordschleife-NLS"
+    ]
+  },
+  "5093": {
+    "circuit": "Nürburgring - Nordschleife",
+    "layout": "Tourist",
+    "aliases": [
+      "Nordschleife-Tourist",
+      "Nürburgring - Nordschleife-Tourist"
+    ]
+  },
+  "5095": {
+    "circuit": "Nürburgring - Nordschleife",
+    "layout": "24 Hours",
+    "aliases": [
+      "Nordschleife-24 Hours",
+      "Nürburgring - Nordschleife-24 Hours"
+    ]
+  },
+  "5276": {
+    "circuit": "Road America",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Road America-Grand Prix"
+    ]
+  },
+  "5298": {
+    "circuit": "CREDITAS Autodrom Brno",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Brno-Grand Prix",
+      "CREDITAS Autodrom Brno-Grand Prix"
+    ]
+  },
+  "5301": {
+    "circuit": "Anderstorp Motorbana",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Anderstorp Motorbana-Grand Prix"
+    ]
+  },
+  "5794": {
+    "circuit": "Red Bull Ring Spielberg",
+    "layout": "Südschleife National Circuit",
+    "aliases": [
+      "Red Bull Ring Spielberg-Südschleife National Circuit"
+    ]
+  },
+  "5816": {
+    "circuit": "Silverstone Circuit - Modern",
+    "layout": "International",
+    "aliases": [
+      "Silverstone Circuit - Modern-International"
+    ]
+  },
+  "5817": {
+    "circuit": "Silverstone Circuit - Modern",
+    "layout": "National",
+    "aliases": [
+      "Silverstone Circuit - Modern-National"
+    ]
+  },
+  "5862": {
+    "circuit": "Silverstone Circuit - Modern",
+    "layout": "Historic Grand Prix",
+    "aliases": [
+      "Silverstone Circuit - Modern-Historic Grand Prix"
+    ]
+  },
+  "5925": {
+    "circuit": "Gelleråsen Arena",
+    "layout": "Grand Prix Circuit",
+    "aliases": [
+      "Gelleråsen Arena-Grand Prix Circuit"
+    ]
+  },
+  "6010": {
+    "circuit": "Mantorp Park",
+    "layout": "Long Circuit",
+    "aliases": [
+      "Mantorp Park-Long Circuit"
+    ]
+  },
+  "6055": {
+    "circuit": "Silverstone Circuit - Stowe Circuit",
+    "layout": "Long",
+    "aliases": [
+      "Silverstone Circuit - Stowe Circuit-Long",
+      "Stowe Circuit-Long"
+    ]
+  },
+  "6056": {
+    "circuit": "Silverstone Circuit - Stowe Circuit",
+    "layout": "Short",
+    "aliases": [
+      "Silverstone Circuit - Stowe Circuit-Short",
+      "Stowe Circuit-Short"
+    ]
+  },
+  "6137": {
+    "circuit": "Knutstorp Ring",
+    "layout": "GP",
+    "aliases": [
+      "Knutstorp Ring-GP"
+    ]
+  },
+  "6138": {
+    "circuit": "Gelleråsen Arena",
+    "layout": "Short Circuit",
+    "aliases": [
+      "Gelleråsen Arena-Short Circuit"
+    ]
+  },
+  "6140": {
+    "circuit": "Falkenbergs Motorbana",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Falkenbergs Motorbana-Grand Prix"
+    ]
+  },
+  "6164": {
+    "circuit": "Anderstorp Motorbana",
+    "layout": "South",
+    "aliases": [
+      "Anderstorp Motorbana-South"
+    ]
+  },
+  "6166": {
+    "circuit": "DEKRA Lausitzring",
+    "layout": "Grand Prix Course",
+    "aliases": [
+      "DEKRA Lausitzring - DEKRA Lausitzring-Grand Prix Course",
+      "DEKRA Lausitzring-Grand Prix Course"
+    ]
+  },
+  "6167": {
+    "circuit": "Mantorp Park",
+    "layout": "Short Circuit",
+    "aliases": [
+      "Mantorp Park-Short Circuit"
+    ]
+  },
+  "6341": {
+    "circuit": "Sepang International Circuit",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Sepang International Circuit-Grand Prix",
+      "Sepang-Grand Prix"
+    ]
+  },
+  "6578": {
+    "circuit": "Sepang International Circuit",
+    "layout": "North",
+    "aliases": [
+      "Sepang International Circuit-North",
+      "Sepang-North"
+    ]
+  },
+  "6579": {
+    "circuit": "Sepang International Circuit",
+    "layout": "South",
+    "aliases": [
+      "Sepang International Circuit-South",
+      "Sepang-South"
+    ]
+  },
+  "6587": {
+    "circuit": "Dubai Autodrome",
+    "layout": "Grand Prix Circuit",
+    "aliases": [
+      "Dubai Autodrome-Grand Prix Circuit"
+    ]
+  },
+  "6658": {
+    "circuit": "Twin Ring Motegi",
+    "layout": "Road Course",
+    "aliases": [
+      "Twin Ring Motegi-Road Course"
+    ]
+  },
+  "7026": {
+    "circuit": "Twin Ring Motegi",
+    "layout": "West Course",
+    "aliases": [
+      "Twin Ring Motegi-West Course"
+    ]
+  },
+  "7027": {
+    "circuit": "Twin Ring Motegi",
+    "layout": "East Course",
+    "aliases": [
+      "Twin Ring Motegi-East Course"
+    ]
+  },
+  "7112": {
+    "circuit": "Autodrom Most",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Autodrom Most-Grand Prix"
+    ]
+  },
+  "7273": {
+    "circuit": "Ningbo International Circuit",
+    "layout": "Full circuit",
+    "aliases": [
+      "Ningbo International Circuit-Full circuit"
+    ]
+  },
+  "7753": {
+    "circuit": "Motorsport Arena Oschersleben - Legacy",
+    "layout": "B Course",
+    "aliases": [
+      "Motorsport Arena Oschersleben - Legacy-B Course"
+    ]
+  },
+  "7754": {
+    "circuit": "Motorsport Arena Oschersleben - Legacy",
+    "layout": "Motorcycle A Course",
+    "aliases": [
+      "Motorsport Arena Oschersleben - Legacy-Motorcycle A Course"
+    ]
+  },
+  "7755": {
+    "circuit": "Motorsport Arena Oschersleben - Legacy",
+    "layout": "Motorcycle B Course",
+    "aliases": [
+      "Motorsport Arena Oschersleben - Legacy-Motorcycle B Course"
+    ]
+  },
+  "7819": {
+    "circuit": "Bilster Berg",
+    "layout": "Gesamtstrecke",
+    "aliases": [
+      "Bilster Berg-Gesamtstrecke"
+    ]
+  },
+  "7976": {
+    "circuit": "Dubai Autodrome",
+    "layout": "Club Circuit",
+    "aliases": [
+      "Dubai Autodrome-Club Circuit"
+    ]
+  },
+  "7977": {
+    "circuit": "Dubai Autodrome",
+    "layout": "National Circuit",
+    "aliases": [
+      "Dubai Autodrome-National Circuit"
+    ]
+  },
+  "7978": {
+    "circuit": "Dubai Autodrome",
+    "layout": "International Circuit",
+    "aliases": [
+      "Dubai Autodrome-International Circuit"
+    ]
+  },
+  "8069": {
+    "circuit": "Bilster Berg",
+    "layout": "Gesamtstrecke Schikane",
+    "aliases": [
+      "Bilster Berg-Gesamtstrecke Schikane"
+    ]
+  },
+  "8070": {
+    "circuit": "Bilster Berg",
+    "layout": "Ostschleife",
+    "aliases": [
+      "Bilster Berg-Ostschleife"
+    ]
+  },
+  "8071": {
+    "circuit": "Bilster Berg",
+    "layout": "Ostschleife Schikane",
+    "aliases": [
+      "Bilster Berg-Ostschleife Schikane"
+    ]
+  },
+  "8075": {
+    "circuit": "Zhejiang International Circuit",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Zhejiang International Circuit-Grand Prix"
+    ]
+  },
+  "8095": {
+    "circuit": "Bilster Berg",
+    "layout": "Westschleife",
+    "aliases": [
+      "Bilster Berg-Westschleife"
+    ]
+  },
+  "8309": {
+    "circuit": "Ningbo International Circuit",
+    "layout": "Full circuit no chicane",
+    "aliases": [
+      "Ningbo International Circuit-Full circuit no chicane"
+    ]
+  },
+  "8310": {
+    "circuit": "Ningbo International Circuit",
+    "layout": "Intermediate circuit",
+    "aliases": [
+      "Ningbo International Circuit-Intermediate circuit"
+    ]
+  },
+  "8311": {
+    "circuit": "Ningbo International Circuit",
+    "layout": "Intermediate circuit no chicane",
+    "aliases": [
+      "Ningbo International Circuit-Intermediate circuit no chicane"
+    ]
+  },
+  "8314": {
+    "circuit": "Ningbo International Circuit",
+    "layout": "Short circuit",
+    "aliases": [
+      "Ningbo International Circuit-Short circuit"
+    ]
+  },
+  "8327": {
+    "circuit": "Zhejiang International Circuit",
+    "layout": "East circuit",
+    "aliases": [
+      "Zhejiang International Circuit-East circuit"
+    ]
+  },
+  "8367": {
+    "circuit": "Daytona International Speedway",
+    "layout": "Road Course",
+    "aliases": [
+      "Daytona International Speedway-Road Course"
+    ]
+  },
+  "8648": {
+    "circuit": "Daytona International Speedway",
+    "layout": "Speedway (Not Supported)",
+    "aliases": [
+      "Daytona International Speedway-Speedway (Not Supported)"
+    ]
+  },
+  "8655": {
+    "circuit": "Daytona International Speedway",
+    "layout": "Road Course Motorcycle (2006)",
+    "aliases": [
+      "Daytona International Speedway-Road Course Motorcycle (2006)"
+    ]
+  },
+  "8704": {
+    "circuit": "Motorland Aragón",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Motorland Aragón-Grand Prix"
+    ]
+  },
+  "9040": {
+    "circuit": "Motorland Aragón",
+    "layout": "Motorcycle Grand Prix",
+    "aliases": [
+      "Motorland Aragón-Motorcycle Grand Prix"
+    ]
+  },
+  "9041": {
+    "circuit": "Motorland Aragón",
+    "layout": "National",
+    "aliases": [
+      "Motorland Aragón-National"
+    ]
+  },
+  "9042": {
+    "circuit": "Motorland Aragón",
+    "layout": "Motorcycle National",
+    "aliases": [
+      "Motorland Aragón-Motorcycle National"
+    ]
+  },
+  "9043": {
+    "circuit": "Motorland Aragón",
+    "layout": "Fast Circuit",
+    "aliases": [
+      "Motorland Aragón-Fast Circuit"
+    ]
+  },
+  "9055": {
+    "circuit": "DEKRA Lausitzring",
+    "layout": "DTM Grand Prix Course",
+    "aliases": [
+      "DEKRA Lausitzring - DEKRA Lausitzring-DTM Grand Prix Course",
+      "DEKRA Lausitzring-DTM Grand Prix Course"
+    ]
+  },
+  "9177": {
+    "circuit": "Watkins Glen International",
+    "layout": "Short with Inner loop",
+    "aliases": [
+      "Watkins Glen International-Short with Inner loop"
+    ]
+  },
+  "9321": {
+    "circuit": "Genting Highlands",
+    "layout": "Stage",
+    "aliases": [
+      "Genting Highlands-Stage"
+    ]
+  },
+  "9324": {
+    "circuit": "Watkins Glen International",
+    "layout": "Grand Prix with Inner Loop",
+    "aliases": [
+      "Watkins Glen International-Grand Prix with Inner Loop"
+    ]
+  },
+  "9343": {
+    "circuit": "Watkins Glen International",
+    "layout": "Short Circuit",
+    "aliases": [
+      "Watkins Glen International-Short Circuit"
+    ]
+  },
+  "9344": {
+    "circuit": "Watkins Glen International",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Watkins Glen International-Grand Prix"
+    ]
+  },
+  "9360": {
+    "circuit": "Genting Highlands",
+    "layout": "Circuit",
+    "aliases": [
+      "Genting Highlands-Circuit"
+    ]
+  },
+  "9465": {
+    "circuit": "Vålerbanen",
+    "layout": "Full Circuit",
+    "aliases": [
+      "Vålerbanen-Full Circuit"
+    ]
+  },
+  "9473": {
+    "circuit": "Brands Hatch Circuit",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Brands Hatch Circuit - Grand Prix-Grand Prix",
+      "Brands Hatch Grand Prix-Grand Prix"
+    ]
+  },
+  "9483": {
+    "circuit": "Motorland Aragón",
+    "layout": "WTCR",
+    "aliases": [
+      "Motorland Aragón-WTCR"
+    ]
+  },
+  "9659": {
+    "circuit": "Circuit Paul Armagnac",
+    "layout": "Grand Prix Circuit",
+    "aliases": [
+      "Circuit Paul Armagnac-Grand Prix Circuit"
+    ]
+  },
+  "9796": {
+    "circuit": "CREDITAS Autodrom Brno",
+    "layout": "Grand Prix (Short Pit Entry)",
+    "aliases": [
+      "Brno-Grand Prix (Short Pit Entry)",
+      "CREDITAS Autodrom Brno-Grand Prix (Short Pit Entry)"
+    ]
+  },
+  "9839": {
+    "circuit": "Twin Forest",
+    "layout": "Duel",
+    "aliases": [
+      "Twin Forest-Duel"
+    ]
+  },
+  "9847": {
+    "circuit": "Nürburgring - Grand Prix",
+    "layout": "Müllenbachschleife",
+    "aliases": [
+      "Nürburgring - Grand Prix-Müllenbachschleife",
+      "Nürburgring-Müllenbachschleife"
+    ]
+  },
+  "9943": {
+    "circuit": "Indianapolis Motor Speedway - Modern",
+    "layout": "Road Course",
+    "aliases": [
+      "Indianapolis Motor Speedway - Modern-Road Course",
+      "Indianapolis Motor Speedway-Road Course"
+    ]
+  },
+  "9957": {
+    "circuit": "Indianapolis Motor Speedway - Modern",
+    "layout": "Historic",
+    "aliases": [
+      "Indianapolis Motor Speedway - Modern-Historic",
+      "Indianapolis Motor Speedway-Historic"
+    ]
+  },
+  "9958": {
+    "circuit": "Indianapolis Motor Speedway - Modern",
+    "layout": "Oval",
+    "aliases": [
+      "Indianapolis Motor Speedway - Modern-Oval",
+      "Indianapolis Motor Speedway-Oval"
+    ]
+  },
+  "9985": {
+    "circuit": "TT Circuit Assen",
+    "layout": "Grand Prix",
+    "aliases": [
+      "TT Circuit Assen-Grand Prix"
+    ]
+  },
+  "10258": {
+    "circuit": "Circuit Paul Armagnac",
+    "layout": "Club Circuit",
+    "aliases": [
+      "Circuit Paul Armagnac-Club Circuit"
+    ]
+  },
+  "10274": {
+    "circuit": "Hockenheimring",
+    "layout": "DMEC",
+    "aliases": [
+      "Hockenheimring - DMEC-DMEC"
+    ]
+  },
+  "10328": {
+    "circuit": "DEKRA Lausitzring",
+    "layout": "GP Course Oval T1",
+    "aliases": [
+      "DEKRA Lausitzring - DEKRA Lausitzring-GP Course Oval T1",
+      "DEKRA Lausitzring-GP Course Oval T1"
+    ]
+  },
+  "10351": {
+    "circuit": "TT Circuit Assen",
+    "layout": "North Course",
+    "aliases": [
+      "TT Circuit Assen-North Course"
+    ]
+  },
+  "10355": {
+    "circuit": "TT Circuit Assen",
+    "layout": "Motorcycle Course",
+    "aliases": [
+      "TT Circuit Assen-Motorcycle Course"
+    ]
+  },
+  "10392": {
+    "circuit": "Circuit Paul Armagnac",
+    "layout": "Caupenne Circuit",
+    "aliases": [
+      "Circuit Paul Armagnac-Caupenne Circuit"
+    ]
+  },
+  "10394": {
+    "circuit": "Donington Park",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Donington Park-Grand Prix"
+    ]
+  },
+  "10414": {
+    "circuit": "RaceRoom Raceway",
+    "layout": "Drift Area",
+    "aliases": [
+      "RaceRoom Raceway-Drift Area"
+    ]
+  },
+  "10463": {
+    "circuit": "Autódromo José Carlos Pace",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Autódromo José Carlos Pace-Grand Prix",
+      "Interlagos-Grand Prix"
+    ]
+  },
+  "10725": {
+    "circuit": "Donington Park",
+    "layout": "National",
+    "aliases": [
+      "Donington Park-National"
+    ]
+  },
+  "10782": {
+    "circuit": "Circuit Zandvoort - Modern",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit Zandvoort - Modern-Grand Prix",
+      "Circuit Zandvoort-Grand Prix"
+    ]
+  },
+  "10904": {
+    "circuit": "Circuit de Charade",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit de Charade-Grand Prix"
+    ]
+  },
+  "11090": {
+    "circuit": "Circuit Zandvoort - Modern",
+    "layout": "Short",
+    "aliases": [
+      "Circuit Zandvoort - Modern-Short",
+      "Circuit Zandvoort-Short"
+    ]
+  },
+  "11296": {
+    "circuit": "Red Bull Ring Spielberg",
+    "layout": "Moto",
+    "aliases": [
+      "Red Bull Ring Spielberg-Moto"
+    ]
+  },
+  "11859": {
+    "circuit": "Genting Highlands",
+    "layout": "Dual Stage",
+    "aliases": [
+      "Genting Highlands-Dual Stage"
+    ]
+  },
+  "11861": {
+    "circuit": "Genting Highlands",
+    "layout": "Short Stage",
+    "aliases": [
+      "Genting Highlands-Short Stage"
+    ]
+  },
+  "11905": {
+    "circuit": "Circuit de Pau-Ville",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit de Pau-Ville-Grand Prix"
+    ]
+  },
+  "11908": {
+    "circuit": "Circuit de Charade",
+    "layout": "Classic Racing School",
+    "aliases": [
+      "Circuit de Charade-Classic Racing School"
+    ]
+  },
+  "11909": {
+    "circuit": "Circuit Paul Ricard",
+    "layout": "Solution 1A",
+    "aliases": [
+      "Circuit Paul Ricard-Solution 1A"
+    ]
+  },
+  "12112": {
+    "circuit": "Hockenheimring - 2001",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Hockenheimring - 2001-Grand Prix",
+      "Hockenheimring Classic-Grand Prix"
+    ]
+  },
+  "12236": {
+    "circuit": "Hockenheimring - 2001",
+    "layout": "Short",
+    "aliases": [
+      "Hockenheimring - 2001-Short",
+      "Hockenheimring Classic-Short"
+    ]
+  },
+  "12268": {
+    "circuit": "Silverstone Circuit - 2001",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Silverstone Circuit - 2001-Grand Prix",
+      "Silverstone Circuit Classic-Grand Prix"
+    ]
+  },
+  "12318": {
+    "circuit": "Autódromo Fernanda Pires da Silva",
+    "layout": "Tanque",
+    "aliases": [
+      "Autódromo Fernanda Pires da Silva-Tanque",
+      "Estoril Circuit-Tanque"
+    ]
+  },
+  "12389": {
+    "circuit": "Silverstone Circuit - 2001",
+    "layout": "National",
+    "aliases": [
+      "Silverstone Circuit - 2001-National",
+      "Silverstone Circuit Classic-National"
+    ]
+  },
+  "12390": {
+    "circuit": "Silverstone Circuit - 2001",
+    "layout": "Moto International",
+    "aliases": [
+      "Silverstone Circuit - 2001-Moto International",
+      "Silverstone Circuit Classic-International",
+      "Silverstone Circuit Classic-Moto International"
+    ]
+  },
+  "12395": {
+    "circuit": "Fliegerhorst Diepholz",
+    "layout": "Full Circuit",
+    "aliases": [
+      "Fliegerhorst Diepholz-Full Circuit"
+    ]
+  },
+  "12420": {
+    "circuit": "AVUS",
+    "layout": "1998",
+    "aliases": [
+      "AVUS-1998"
+    ]
+  },
+  "12500": {
+    "circuit": "AVUS",
+    "layout": "1994",
+    "aliases": [
+      "AVUS-1994"
+    ]
+  },
+  "12506": {
+    "circuit": "Motorsport Arena Oschersleben",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Motorsport Arena Oschersleben - Motorsport Arena Oschersleben-Grand Prix",
+      "Motorsport Arena Oschersleben 2024-Grand Prix"
+    ]
+  },
+  "12571": {
+    "circuit": "Motorsport Arena Oschersleben",
+    "layout": "Alternate",
+    "aliases": [
+      "Motorsport Arena Oschersleben - Motorsport Arena Oschersleben-Alternate",
+      "Motorsport Arena Oschersleben 2024-Alternate"
+    ]
+  },
+  "12572": {
+    "circuit": "Motorsport Arena Oschersleben",
+    "layout": "Short",
+    "aliases": [
+      "Motorsport Arena Oschersleben - Motorsport Arena Oschersleben-Short",
+      "Motorsport Arena Oschersleben 2024-Short"
+    ]
+  },
+  "12573": {
+    "circuit": "Circuit Paul Armagnac",
+    "layout": "Moto Circuit",
+    "aliases": [
+      "Circuit Paul Armagnac-Moto Circuit"
+    ]
+  },
+  "12938": {
+    "circuit": "Alemannenring",
+    "layout": "Full Circuit",
+    "aliases": [
+      "Alemannenring-Full Circuit"
+    ]
+  },
+  "13187": {
+    "circuit": "Autodromo Vallelunga Piero Taruffi",
+    "layout": "International",
+    "aliases": [
+      "Autodromo Vallelunga Piero Taruffi-International",
+      "Vallelunga-International"
+    ]
+  },
+  "13256": {
+    "circuit": "Circuit de Spa-Francorchamps - Modern",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - Modern-Grand Prix",
+      "Circuit de Spa-Francorchamps-Grand Prix"
+    ]
+  },
+  "13338": {
+    "circuit": "Autodromo Vallelunga Piero Taruffi",
+    "layout": "Short",
+    "aliases": [
+      "Autodromo Vallelunga Piero Taruffi-Short",
+      "Vallelunga-Short"
+    ]
+  },
+  "13339": {
+    "circuit": "Autodromo Vallelunga Piero Taruffi",
+    "layout": "Chicane",
+    "aliases": [
+      "Autodromo Vallelunga Piero Taruffi-Chicane",
+      "Vallelunga-Chicane"
+    ]
+  },
+  "13340": {
+    "circuit": "Autodromo Vallelunga Piero Taruffi",
+    "layout": "Classic",
+    "aliases": [
+      "Autodromo Vallelunga Piero Taruffi-Classic",
+      "Vallelunga-Classic"
+    ]
+  },
+  "13352": {
+    "circuit": "Adria International Raceway - 2003",
+    "layout": "Full Circuit",
+    "aliases": [
+      "Adria International Raceway - 2003-Full Circuit",
+      "Adria International Raceway 2003-Full Circuit"
+    ]
+  },
+  "13368": {
+    "circuit": "Circuit de Spa-Francorchamps - Modern",
+    "layout": "Classic",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - Modern-Classic",
+      "Circuit de Spa-Francorchamps-Classic"
+    ]
+  },
+  "13369": {
+    "circuit": "Circuit de Spa-Francorchamps - Modern",
+    "layout": "Combined",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - Modern-Combined",
+      "Circuit de Spa-Francorchamps-Combined"
+    ]
+  },
+  "13425": {
+    "circuit": "Adria International Raceway - 2021",
+    "layout": "Full Circuit",
+    "aliases": [
+      "Adria International Raceway - 2021-Full Circuit"
+    ]
+  },
+  "13428": {
+    "circuit": "Circuit de Spa-Francorchamps - 1995",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - 1995-Grand Prix"
+    ]
+  },
+  "13432": {
+    "circuit": "Fliegerhorst Wunstorf",
+    "layout": "Full Circuit",
+    "aliases": [
+      "Fliegerhorst Wunstorf - Fliegerhorst Wunstorf-Full Circuit",
+      "Fliegerhorst Wunstorf-Full Circuit"
+    ]
+  },
+  "13467": {
+    "circuit": "Circuit de Spa-Francorchamps - Modern",
+    "layout": "Moto",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - Modern-Moto",
+      "Circuit de Spa-Francorchamps-Moto"
+    ]
+  },
+  "13533": {
+    "circuit": "WeatherTech Raceway Laguna Seca - 1987",
+    "layout": "Grand Prix",
+    "aliases": [
+      "WeatherTech Raceway Laguna Seca - 1987-Grand Prix"
+    ]
+  },
+  "13632": {
+    "circuit": "Glasbachrennen",
+    "layout": "Full Run",
+    "aliases": [
+      "Glasbachrennen-Full Run"
+    ]
+  },
+  "13652": {
+    "circuit": "Circuit de Spa-Francorchamps - 1995",
+    "layout": "Endurance",
+    "aliases": [
+      "Circuit de Spa-Francorchamps - 1995-Endurance"
+    ]
+  },
+  "13948": {
+    "circuit": "Circuit Dijon-Prenois",
+    "layout": "Grand Prix",
+    "aliases": [
+      "Circuit Dijon-Prenois-Grand Prix"
+    ]
+  },
+  "14256": {
+    "circuit": "Circuit Dijon-Prenois",
+    "layout": "Short",
+    "aliases": [
+      "Circuit Dijon-Prenois-Short"
+    ]
+  }
+}

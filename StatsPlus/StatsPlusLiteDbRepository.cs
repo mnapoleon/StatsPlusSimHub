@@ -227,13 +227,23 @@ namespace StatsPlus
                 .Min();
         }
 
-        public List<StoredTrackSummary> GetTrackSummaries()
+        public List<StoredTrackSummary> GetTrackSummaries() => GetTrackSummaries(null);
+
+        internal List<StoredTrackSummary> GetTrackSummaries(Func<string, string, string> resolveLayoutId)
         {
             var summaries = new List<StoredTrackSummary>();
-
-            foreach (TrackHistoryDocument history in TrackHistories.FindAll().ToList())
+            // Only combine mapped layouts. Keep every original history and lap ID intact.
+            var groups = TrackHistories.FindAll().GroupBy(history =>
             {
-                List<LapDocument> laps = Laps.Find(lap => lap.TrackHistoryId == history.Id).ToList();
+                string layoutId = resolveLayoutId?.Invoke(history.GameName, history.TrackNameWithConfig);
+                return (history.NormalizedGameName, history.NormalizedModelName, layoutId,
+                    historyId: layoutId == null ? history.Id : 0L);
+            });
+
+            foreach (var group in groups)
+            {
+                var history = group.OrderByDescending(row => row.LastUpdatedUtc).First();
+                var laps = group.SelectMany(row => Laps.Find(lap => lap.TrackHistoryId == row.Id)).ToList();
                 LapDocument bestValidLap = laps
                     .Where(lap => lap.IsValid && lap.LapTimeSeconds > 0)
                     .OrderBy(lap => lap.LapTimeSeconds)
@@ -251,6 +261,8 @@ namespace StatsPlus
                     CarClass = GetCarClass(history),
                     TrackName = history.RawTrackName,
                     TrackNameWithConfig = history.TrackNameWithConfig,
+                    LayoutId = group.Key.layoutId,
+                    RecordedTrackKeys = group.Select(row => row.TrackNameWithConfig).ToArray(),
                     TrackNameWithConfigDisplay = history.DisplayTrackNameWithConfig,
                     LapCount = laps.Count,
                     BestLapSeconds = bestDisplayLap?.LapTimeSeconds ?? 0.0,
@@ -294,16 +306,19 @@ namespace StatsPlus
                 .ToList();
         }
 
-        public Dictionary<string, double> GetPersonalBestPropertyValues()
+        public Dictionary<string, double> GetPersonalBestPropertyValues() => GetPersonalBestPropertyValues(GetTrackSummaries());
+
+        internal static Dictionary<string, double> GetPersonalBestPropertyValues(IEnumerable<StoredTrackSummary> summaries)
         {
             var values = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (StoredTrackSummary summary in GetTrackSummaries().Where(summary => summary.IsBestLapValid && summary.BestLapSeconds > 0))
+            foreach (StoredTrackSummary summary in summaries.Where(summary => summary.IsBestLapValid && summary.BestLapSeconds > 0))
             {
-                values[StatsPlusPropertyNames.BuildPersonalBestPropertyName(
-                    summary.GameName,
-                    summary.CarModel,
-                    summary.TrackNameWithConfig)] = summary.BestLapSeconds;
+                foreach (string key in summary.RecordedTrackKeys)
+                {
+                    values[StatsPlusPropertyNames.BuildPersonalBestPropertyName(
+                        summary.GameName, summary.CarModel, key)] = summary.BestLapSeconds;
+                }
             }
 
             return values;

@@ -33,10 +33,9 @@ namespace StatsPlus
         private string _settingsPath = string.Empty;
         private string _databasePath = string.Empty;
         private string _diagnosticLogPath = string.Empty;
-        private string _acTrackMapPath = string.Empty;
         private StatsPlusLiteDbRepository _liteDbRepository;
         private readonly StatsPlusGameProfileRegistry _gameProfiles = StatsPlusGameProfileRegistry.CreateDefault();
-        private Dictionary<string, string> _assettoCorsaTrackMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private StatsPlusTrackDisplayContext _trackDisplayContext;
         private double _sessionBestLapSeconds;
         private double _lastLapSeconds;
         private int _sessionLapCount;
@@ -120,7 +119,7 @@ namespace StatsPlus
 
                 if (value is StatsPlusLeaderboardTab && _selectedTopLevelTab is StatsPlusHistoryTab)
                 {
-                    string layout = SelectedTrackSummary?.TrackNameWithConfig ?? SelectedGameHistoryTab?.TrackFilter;
+                    string layout = SelectedTrackSummary?.TrackKey ?? SelectedGameHistoryTab?.TrackFilter;
                     if (SelectedGameHistoryTab != null && !string.IsNullOrEmpty(layout))
                     {
                         SelectedGameHistoryTab.LeaderboardTrack = layout;
@@ -404,7 +403,7 @@ namespace StatsPlus
                 previous != null &&
                 string.Equals(summary.GameName, previous.GameName, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(summary.CarModel, previous.CarModel, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(summary.TrackNameWithConfig, previous.TrackNameWithConfig, StringComparison.OrdinalIgnoreCase))
+                string.Equals(summary.TrackKey, previous.TrackKey, StringComparison.OrdinalIgnoreCase))
                 ?? game?.FilteredTracks.FirstOrDefault();
         }
 
@@ -424,12 +423,13 @@ namespace StatsPlus
         {
             PluginManager = pluginManager;
             InitializeStoragePaths(pluginManager);
-            _acTrackMapPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ac_track_id_map.json");
             Settings = LoadSettings();
             EnsureDefaultGameDebugLoggingSettings();
             RefreshGameDebugLoggingOptions();
             RefreshGameOptions();
-            _assettoCorsaTrackMap = LoadAssettoCorsaTrackMap();
+            _trackDisplayContext = new StatsPlusTrackDisplayContext(
+                LoadTrackMap<string>(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ac_track_id_map.json")),
+                LoadTrackMap<RaceRoomLayout>(Path.Combine(Path.GetDirectoryName(_databasePath), "rrre_track_id_map.json")));
             InitializeDatabase();
 
             pluginManager.AddProperty("StatsPlus.Version", GetType(), Version);
@@ -449,7 +449,6 @@ namespace StatsPlus
             pluginManager.AddProperty("StatsPlus.LastSector3Time", GetType(), 0.0);
             pluginManager.AddProperty("StatsPlus.DataFilePath", GetType(), _databasePath);
 
-            RefreshPersonalBestProperties(pluginManager);
             RefreshStoredTrackSummaries();
             SimHub.Logging.Current.Info($"StatsPlus v{Version} - Initialised");
         }
@@ -859,7 +858,9 @@ namespace StatsPlus
 
         internal void RefreshStoredTrackSummaries()
         {
-            List<GameHistoryTab> tabs = BuildTrackSummaries()
+            var summaries = BuildTrackSummaries();
+            RefreshPersonalBestProperties(PluginManager, summaries);
+            List<GameHistoryTab> tabs = summaries
                 .GroupBy(summary => summary.GameName, StringComparer.OrdinalIgnoreCase)
                 .Select(group => new GameHistoryTab
                 {
@@ -867,7 +868,7 @@ namespace StatsPlus
                     Tracks = group
                         .OrderByDescending(summary => summary.LastRecordedUtc)
                         .ThenBy(summary => summary.CarModel)
-                        .ThenBy(summary => summary.TrackNameWithConfig)
+                        .ThenBy(summary => summary.TrackKey)
                         .ToList()
                 })
                 .OrderBy(tab => tab.GameName)
@@ -951,14 +952,18 @@ namespace StatsPlus
                 _liteDbRepository.SetLapValidity(lap.LapId, isValid);
             }
 
-            RefreshPersonalBestProperties(PluginManager);
             RefreshStoredTrackSummaries();
             LoadSelectedTrackLaps(lap.TimestampUtc);
 
-            if (IsSameContext(lap.GameName, lap.CarModel, lap.TrackName, lap.TrackNameWithConfig))
+            if (string.Equals(CurrentGameName, lap.GameName, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(CurrentCarModel, lap.CarModel, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(GetTrackKey(lap.GameName, lap.TrackNameWithConfig),
+                    GetTrackKey(CurrentGameName, CurrentTrackNameWithConfig), StringComparison.OrdinalIgnoreCase))
             {
-                AllTimeBestLapSeconds = GetBestLapSeconds(lap.GameName, lap.CarModel, lap.TrackNameWithConfig);
+                AllTimeBestLapSeconds = GetBestLapSeconds(CurrentGameName, CurrentCarModel, CurrentTrackNameWithConfig);
                 OnPropertyChanged(nameof(AllTimeBestLapSeconds));
+                if (IsTelemetryActive)
+                    PluginManager.SetPropertyValue("StatsPlus.AllTimeBestLapTime", GetType(), AllTimeBestLapSeconds);
             }
         }
 
@@ -1002,7 +1007,6 @@ namespace StatsPlus
 
             SelectedLap = null;
             SelectedTrackSummary = null;
-            RefreshPersonalBestProperties(PluginManager);
             RefreshStoredTrackSummaries();
         }
 
@@ -1026,27 +1030,21 @@ namespace StatsPlus
             SelectedLap = null;
             SelectedTrackSummary = null;
             SelectedGameHistoryTab = null;
-            RefreshPersonalBestProperties(PluginManager);
             RefreshStoredTrackSummaries();
         }
 
-        private Dictionary<string, string> LoadAssettoCorsaTrackMap()
+        private static Dictionary<string, T> LoadTrackMap<T>(string path)
         {
             try
             {
-                if (!File.Exists(_acTrackMapPath))
-                {
-                    return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                }
-
-                string json = File.ReadAllText(_acTrackMapPath, Encoding.UTF8);
-                Dictionary<string, string> map = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
-                return map ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                return File.Exists(path)
+                    ? JsonConvert.DeserializeObject<Dictionary<string, T>>(File.ReadAllText(path, Encoding.UTF8))
+                    : null;
             }
             catch (Exception ex)
             {
-                SimHub.Logging.Current.Warn($"StatsPlus - Failed to load AC track map: {ex.Message}");
-                return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                SimHub.Logging.Current.Warn($"StatsPlus - Failed to load {Path.GetFileName(path)}: {ex.Message}");
+                return null;
             }
         }
 
@@ -1259,7 +1257,7 @@ namespace StatsPlus
                 TimestampUtc = DateTime.UtcNow
             };
 
-            AddLapToDatabase(gameName, carModel, trackName, trackNameWithConfig, lap);
+            _liteDbRepository?.AddLap(gameName, carModel, trackName, trackNameWithConfig, lap);
 
             SessionLapCount += 1;
             LastLapSeconds = lap.LapTimeSeconds;
@@ -1322,47 +1320,47 @@ namespace StatsPlus
             _lastPendingWaitReason = string.Empty;
         }
 
-        private void AddLapToDatabase(string gameName, string carModel, string trackName, string trackNameWithConfig, RecordedLap lap)
-        {
-            if (HasLapRepository)
-            {
-                _liteDbRepository.AddLap(gameName, carModel, trackName, trackNameWithConfig, lap);
-            }
+        private string GetLayoutId(string gameName, string rawName) =>
+            _gameProfiles.Resolve(gameName).ResolveTrackDisplay(rawName, _trackDisplayContext).LayoutId;
 
-            RefreshPersonalBestProperties(PluginManager);
-        }
+        private string GetTrackKey(string gameName, string rawName) => GetLayoutId(gameName, rawName) ?? rawName;
 
         private double GetBestLapSeconds(string gameName, string carModel, string trackNameWithConfig)
         {
-            return HasLapRepository
-                ? _liteDbRepository.GetBestLapSeconds(gameName, carModel, trackNameWithConfig)
-                : 0.0;
+            if (!HasLapRepository) return 0.0;
+            var aliases = _gameProfiles.Resolve(gameName).ResolveTrackDisplay(trackNameWithConfig, _trackDisplayContext).Aliases;
+            if (aliases == null)
+                return _liteDbRepository.GetBestLapSeconds(gameName, carModel, trackNameWithConfig);
+
+            return aliases.Select(key => _liteDbRepository.GetBestLapSeconds(gameName, carModel, key))
+                .Where(seconds => seconds > 0).DefaultIfEmpty().Min();
         }
 
-        private IEnumerable<StoredTrackSummary> BuildTrackSummaries()
+        private List<StoredTrackSummary> BuildTrackSummaries()
         {
-            if (HasLapRepository)
-            {
-                foreach (StoredTrackSummary summary in _liteDbRepository.GetTrackSummaries())
-                {
-                    summary.CarModelDisplay = ResolveCarDisplayName(summary.GameName, summary.CarModel, summary.CarModelDisplay);
-                    summary.TrackNameWithConfigDisplay = ResolveTrackDisplayName(summary.GameName, summary.TrackNameWithConfig, summary.TrackNameWithConfigDisplay);
-                    ApplyCircuitDisplayFields(summary);
-                    yield return summary;
-                }
+            if (!HasLapRepository) return new List<StoredTrackSummary>();
 
-                yield break;
+            var summaries = _liteDbRepository.GetTrackSummaries(GetLayoutId);
+            foreach (var summary in summaries)
+            {
+                summary.CarModelDisplay = ResolveCarDisplayName(summary.GameName, summary.CarModel, summary.CarModelDisplay);
+                var display = ResolveHistoryDisplay(summary.GameName, summary.TrackNameWithConfig, summary.TrackNameWithConfigDisplay);
+                summary.TrackNameWithConfigDisplay = display.Name;
+                summary.CircuitNameDisplay = display.Circuit.CircuitNameDisplay;
+                summary.CircuitLayoutDisplay = display.Circuit.CircuitLayoutDisplay;
             }
+
+            return summaries;
         }
 
-        private void RefreshPersonalBestProperties(PluginManager pluginManager)
+        private void RefreshPersonalBestProperties(PluginManager pluginManager, IEnumerable<StoredTrackSummary> summaries)
         {
             if (pluginManager == null)
             {
                 return;
             }
 
-            Dictionary<string, double> personalBestValues = BuildPersonalBestPropertyValues();
+            var personalBestValues = StatsPlusLiteDbRepository.GetPersonalBestPropertyValues(summaries);
 
             foreach (string propertyName in _registeredPersonalBestProperties.Except(personalBestValues.Keys).ToList())
             {
@@ -1374,13 +1372,6 @@ namespace StatsPlus
                 EnsurePersonalBestPropertyRegistered(pluginManager, property.Key);
                 pluginManager.SetPropertyValue(property.Key, GetType(), property.Value);
             }
-        }
-
-        private Dictionary<string, double> BuildPersonalBestPropertyValues()
-        {
-            return HasLapRepository
-                ? _liteDbRepository.GetPersonalBestPropertyValues()
-                : new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         }
 
         private void EnsurePersonalBestPropertyRegistered(PluginManager pluginManager, string propertyName)
@@ -1668,18 +1659,20 @@ namespace StatsPlus
 
             if (HasLapRepository && SelectedTrackSummary != null)
             {
-                lapViews = _liteDbRepository.GetTrackLaps(
-                    SelectedTrackSummary.GameName,
-                    SelectedTrackSummary.CarModel,
-                    SelectedTrackSummary.TrackNameWithConfig);
+                var summary = SelectedTrackSummary;
+                lapViews = (summary.RecordedTrackKeys ?? new[] { summary.TrackNameWithConfig })
+                    .SelectMany(key => _liteDbRepository.GetTrackLaps(summary.GameName, summary.CarModel, key))
+                    .OrderByDescending(lap => lap.TimestampUtc)
+                    .ToList();
 
                 foreach (RecordedLapView lapView in lapViews)
                 {
                     lapView.IsBestLap = lapView.IsValid && lapView.LapTimeSeconds > 0 &&
-                        lapView.LapTimeSeconds == SelectedTrackSummary.BestLapSeconds;
+                        lapView.LapTimeSeconds == summary.BestLapSeconds;
                     lapView.CarModelDisplay = ResolveCarDisplayName(lapView.GameName, lapView.CarModel, lapView.CarModelDisplay);
-                    lapView.TrackNameWithConfigDisplay = ResolveTrackDisplayName(lapView.GameName, lapView.TrackNameWithConfig, lapView.TrackNameWithConfigDisplay);
-                    ApplyCircuitDisplayFields(lapView);
+                    lapView.TrackNameWithConfigDisplay = summary.TrackNameWithConfigDisplay;
+                    lapView.CircuitNameDisplay = summary.CircuitNameDisplay;
+                    lapView.CircuitLayoutDisplay = summary.CircuitLayoutDisplay;
                 }
             }
 
@@ -1715,32 +1708,18 @@ namespace StatsPlus
             return string.IsNullOrWhiteSpace(displayCarModel) ? rawCarModel : displayCarModel;
         }
 
-        private string ResolveTrackDisplayName(string gameName, string rawTrackNameWithConfig, string displayTrackNameWithConfig)
+        private TrackDisplay ResolveHistoryDisplay(string gameName, string rawName, string storedName)
         {
-            return string.IsNullOrWhiteSpace(displayTrackNameWithConfig)
-                ? GetDisplayTrackNameWithConfig(gameName, rawTrackNameWithConfig)
-                : displayTrackNameWithConfig;
-        }
-
-        private void ApplyCircuitDisplayFields(StoredTrackSummary summary)
-        {
-            CircuitDisplayParts parts = _gameProfiles.Resolve(summary.GameName).GetCircuitDisplayParts(summary.TrackNameWithConfigDisplay);
-            summary.CircuitNameDisplay = parts.CircuitNameDisplay;
-            summary.CircuitLayoutDisplay = parts.CircuitLayoutDisplay;
-        }
-
-        private void ApplyCircuitDisplayFields(RecordedLapView lapView)
-        {
-            CircuitDisplayParts parts = _gameProfiles.Resolve(lapView.GameName).GetCircuitDisplayParts(lapView.TrackNameWithConfigDisplay);
-            lapView.CircuitNameDisplay = parts.CircuitNameDisplay;
-            lapView.CircuitLayoutDisplay = parts.CircuitLayoutDisplay;
+            var profile = _gameProfiles.Resolve(gameName);
+            var display = profile.ResolveTrackDisplay(rawName, _trackDisplayContext);
+            if (display.Circuit != null) return display;
+            string name = string.IsNullOrWhiteSpace(storedName) ? display.Name : storedName;
+            return new TrackDisplay(name, circuit: profile.GetCircuitDisplayParts(name));
         }
 
         private string GetDisplayTrackNameWithConfig(string gameName, string rawTrackNameWithConfig)
         {
-            return _gameProfiles.Resolve(gameName).GetTrackDisplayName(
-                rawTrackNameWithConfig,
-                new StatsPlusTrackDisplayContext(_assettoCorsaTrackMap));
+            return _gameProfiles.Resolve(gameName).GetTrackDisplayName(rawTrackNameWithConfig, _trackDisplayContext);
         }
     }
 }
