@@ -73,7 +73,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="ac_track_id_map.json">
+    <Content Include="ac_track_id_map.json;PluginsData\StatsPlus\rrre_track_id_map.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

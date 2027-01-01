@@ -34,6 +34,10 @@ namespace StatsPlus
 
         public string TrackNameWithConfig { get; set; } = string.Empty;
 
+        internal string LayoutId { get; set; }
+        internal string TrackKey => LayoutId ?? TrackNameWithConfig;
+        internal IReadOnlyList<string> RecordedTrackKeys { get; set; }
+
         public string TrackNameWithConfigDisplay { get; set; } = string.Empty;
 
         public string CircuitNameDisplay { get; set; } = string.Empty;

@@ -10,6 +10,14 @@ Select a combination to see its best time, car class, last session date, and rec
 
 **Track leaderboard** opens on the layout selected in History. Pick another layout on the left to compare the fastest valid lap for every car there, regardless of the History filters. Equal times share a position. Select a car name to open its exact layout and car in History, or return using the **History** tab to keep your filters.
 
+## RaceRoom track names
+
+StatsPlus ships the same [RaceRoom track map](StatsPlus/PluginsData/StatsPlus/rrre_track_id_map.json) as Affinity. It reads its own copy from `PluginsData\StatsPlus\rrre_track_id_map.json` when SimHub starts. Affinity can be installed separately or left out.
+
+For RaceRoom Racing Experience (`RRRE` or `R3E`), History, the track leaderboard and best laps group current and historical track names by layout ID. For example, `Mid Ohio-Full`, `Mid-Ohio Sports Car Course-Full` and `1674` all appear as **Mid-Ohio Sports Car Course · Full**. Separate IDs stay separate even when their labels match. Each recorded name keeps its original personal-best property and reports the fastest valid lap for that car and layout.
+
+Each map entry contains a circuit, a layout and optional aliases. Restart SimHub after editing the map. If a mapping is missing or unusable, StatsPlus keeps the original track grouping and splits the name at the first hyphen. Removing the file and restarting restores the original grouping for all tracks without changing saved laps.
+
 ## Color theme
 
 In **Settings → General → Color theme**, choose **Lime and lavender** (default) or **Classic blue and orange**. All StatsPlus tabs update immediately. Click **Save settings** to keep your choice. **Reset defaults** resets all settings, including the theme.
@@ -66,7 +74,7 @@ Stored-history UI rows resolve the raw `TrackNameWithConfig` into display-orient
 
 `cars` stores the latest known class for each game and car model. The History detail pane uses that value, including for laps recorded before class tracking was added. It stays blank until StatsPlus sees valid class telemetry for that car. Missing or placeholder values leave the last known class in place. When a car is seen again with a valid class, its existing history reflects the class the next time History is loaded or refreshed.
 
-Raw `GameName`, `CarModel`, and `TrackNameWithConfig` identify combinations for lap lookup, personal-best properties, exact filters, and rankings. Text search uses the display names for the car, circuit, and layout. Two layouts can share a display name and still have separate histories and leaderboards.
+Raw `GameName`, `CarModel`, and `TrackNameWithConfig` identify stored laps and personal-best property names. Exact filters and rankings use the mapped layout ID when available and the raw track key otherwise. Text search uses the display names for the car, circuit, and layout.
 
 `laps` contains one document per recorded lap.
 
@@ -147,7 +155,7 @@ The current migration utility writes LiteDB 5 history.
 - **Beta Package** runs manually. Choose a ref and a version bump, then download the Actions artifact containing the ZIP and its SHA-256 checksum. This creates no tag or release. A package named `StatsPlus-v1.2.3-beta.42.zip` shows `1.2.3-beta.42` in Settings and `StatsPlus.Version`.
 - **Release** runs manually and publishes the stable ZIP and checksum with release notes. Both manual workflows reuse the version if the selected commit already has a stable version tag. Otherwise they apply the selected bump to the latest stable tag.
 
-All three builds use [New-StatsPlusPackage.ps1](.github/scripts/New-StatsPlusPackage.ps1). The ZIP contains only `StatsPlus.dll` at its root. Verify the ZIP against its `.sha256` file, close SimHub, extract the DLL into the SimHub installation folder and restart SimHub.
+All three builds use [New-StatsPlusPackage.ps1](.github/scripts/New-StatsPlusPackage.ps1). The ZIP contains `StatsPlus.dll` and `PluginsData\StatsPlus\rrre_track_id_map.json`. Verify the ZIP against its `.sha256` file, close SimHub, extract the ZIP into the SimHub installation folder with its folders intact and restart SimHub. Back up custom RaceRoom map edits before upgrading or deploying a local build.
 
 ## Build And Deploy
 

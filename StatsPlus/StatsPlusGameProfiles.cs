@@ -11,14 +11,40 @@ internal sealed class CircuitDisplayParts
     public string CircuitLayoutDisplay { get; set; } = string.Empty;
 }
 
+internal sealed class RaceRoomLayout
+{
+    public string Circuit { get; set; }
+    public string Layout { get; set; }
+    public string[] Aliases { get; set; }
+}
+
+internal readonly struct TrackDisplay
+{
+    public TrackDisplay(string name, string layoutId = null, string[] aliases = null, CircuitDisplayParts circuit = null)
+    {
+        Name = name ?? string.Empty;
+        LayoutId = layoutId;
+        Aliases = aliases;
+        Circuit = circuit;
+    }
+
+    public string Name { get; }
+    public string LayoutId { get; }
+    public IReadOnlyList<string> Aliases { get; }
+    public CircuitDisplayParts Circuit { get; }
+}
+
 internal sealed class StatsPlusTrackDisplayContext
 {
-    public StatsPlusTrackDisplayContext(IReadOnlyDictionary<string, string> assettoCorsaTrackMap)
+    public StatsPlusTrackDisplayContext(IReadOnlyDictionary<string, string> assettoCorsaTrackMap,
+        IReadOnlyDictionary<string, RaceRoomLayout> raceRoomTrackMap = null)
     {
         AssettoCorsaTrackMap = assettoCorsaTrackMap;
+        RaceRoomTracks = RaceRoomProfile.IndexLayouts(raceRoomTrackMap);
     }
 
     public IReadOnlyDictionary<string, string> AssettoCorsaTrackMap { get; }
+    public IReadOnlyDictionary<string, TrackDisplay> RaceRoomTracks { get; }
 }
 
 internal interface IStatsPlusGameProfile
@@ -29,6 +55,7 @@ internal interface IStatsPlusGameProfile
     bool IsRecordingEnabled(PluginSettings settings);
     bool UsesCapturedSectorsAsLapBoundaryEvidence { get; }
     string GetTrackDisplayName(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context);
+    TrackDisplay ResolveTrackDisplay(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context);
     CircuitDisplayParts GetCircuitDisplayParts(string trackDisplayName);
     void InferSectorLayout(double lapTime, ref double sector1, ref double sector2, ref double sector3);
 }
@@ -85,7 +112,10 @@ internal abstract class StatsPlusGameProfileBase : IStatsPlusGameProfile
     public bool Matches(string gameName) => _normalizedAliases.Contains(StatsPlusGameName.Normalize(gameName));
     public abstract bool IsRecordingEnabled(PluginSettings settings);
     public virtual bool UsesCapturedSectorsAsLapBoundaryEvidence => false;
-    public virtual string GetTrackDisplayName(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context) => rawTrackNameWithConfig ?? string.Empty;
+    public string GetTrackDisplayName(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context) =>
+        ResolveTrackDisplay(rawTrackNameWithConfig, context).Name;
+    public virtual TrackDisplay ResolveTrackDisplay(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context) =>
+        new TrackDisplay(rawTrackNameWithConfig);
     public virtual CircuitDisplayParts GetCircuitDisplayParts(string trackDisplayName) => SplitCircuitDisplay(trackDisplayName, "-");
 
     public virtual void InferSectorLayout(double lapTime, ref double sector1, ref double sector2, ref double sector3)
@@ -211,11 +241,11 @@ internal sealed class AssettoCorsaProfile : AssettoFamilyStatsPlusGameProfileBas
 {
     public AssettoCorsaProfile() : base("assettocorsa", "Assetto Corsa", "AssettoCorsa", "Assetto Corsa") { }
     public override bool IsRecordingEnabled(PluginSettings settings) => settings?.RecordAssettoCorsa == true;
-    public override string GetTrackDisplayName(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context)
+    public override TrackDisplay ResolveTrackDisplay(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context)
     {
         return context?.AssettoCorsaTrackMap != null && rawTrackNameWithConfig != null && context.AssettoCorsaTrackMap.TryGetValue(rawTrackNameWithConfig, out string mappedName)
-            ? mappedName
-            : rawTrackNameWithConfig ?? string.Empty;
+            ? new TrackDisplay(mappedName)
+            : new TrackDisplay(rawTrackNameWithConfig);
     }
     public override CircuitDisplayParts GetCircuitDisplayParts(string trackDisplayName) => SameCircuitAndLayoutDisplay(trackDisplayName);
 }
@@ -231,11 +261,11 @@ internal sealed class AssettoCorsaEvoProfile : AssettoFamilyStatsPlusGameProfile
 {
     public AssettoCorsaEvoProfile() : base("assettocorsaevo", "Assetto Corsa EVO", "AssettoCorsaEvo", "Assetto Corsa EVO") { }
     public override bool IsRecordingEnabled(PluginSettings settings) => settings?.RecordAssettoCorsaEvo == true;
-    public override string GetTrackDisplayName(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context)
+    public override TrackDisplay ResolveTrackDisplay(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context)
     {
         return context?.AssettoCorsaTrackMap != null && rawTrackNameWithConfig != null && context.AssettoCorsaTrackMap.TryGetValue(rawTrackNameWithConfig, out string mappedName)
-            ? mappedName
-            : rawTrackNameWithConfig ?? string.Empty;
+            ? new TrackDisplay(mappedName)
+            : new TrackDisplay(rawTrackNameWithConfig);
     }
 }
 
@@ -293,6 +323,44 @@ internal sealed class RaceRoomProfile : StatsPlusGameProfileBase
 {
     public RaceRoomProfile() : base("raceroomracingexperience", "RaceRoom Racing Experience", "RaceRoom Racing Experience", "R3E", "RRRE") { }
     public override bool IsRecordingEnabled(PluginSettings settings) => settings?.RecordR3E == true;
+
+    public override TrackDisplay ResolveTrackDisplay(string rawTrackNameWithConfig, StatsPlusTrackDisplayContext context)
+    {
+        return context != null && !string.IsNullOrWhiteSpace(rawTrackNameWithConfig) &&
+            context.RaceRoomTracks.TryGetValue(rawTrackNameWithConfig, out var display)
+            ? display : new TrackDisplay(rawTrackNameWithConfig);
+    }
+
+    internal static IReadOnlyDictionary<string, TrackDisplay> IndexLayouts(IReadOnlyDictionary<string, RaceRoomLayout> layouts)
+    {
+        var index = new Dictionary<string, TrackDisplay>(StringComparer.OrdinalIgnoreCase);
+        if (layouts == null) return index;
+
+        foreach (var entry in layouts)
+        {
+            RaceRoomLayout layout = entry.Value;
+            if (!int.TryParse(entry.Key, out int id) || id <= 0 ||
+                string.IsNullOrWhiteSpace(layout?.Circuit) || string.IsNullOrWhiteSpace(layout.Layout))
+                continue;
+
+            string[] keys = (layout.Aliases ?? Array.Empty<string>()).Append(entry.Key)
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .Select(key => key.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var parts = new CircuitDisplayParts
+            {
+                CircuitNameDisplay = layout.Circuit.Trim(),
+                CircuitLayoutDisplay = layout.Layout.Trim()
+            };
+            var display = new TrackDisplay(
+                $"{parts.CircuitNameDisplay}-{parts.CircuitLayoutDisplay}", entry.Key, keys, parts);
+            foreach (string key in keys)
+                index[key] = display;
+        }
+
+        return index;
+    }
 }
 
 internal sealed class GenericStatsPlusGameProfile : StatsPlusGameProfileBase

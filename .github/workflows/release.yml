@@ -166,7 +166,7 @@ jobs:
             "## Installation"
             "1. Verify the published SHA-256 checksum before extracting the ZIP."
             "2. Close SimHub completely, including the system tray icon."
-            "3. Extract StatsPlus.dll directly into your SimHub installation folder."
+            "3. Extract the ZIP into your SimHub installation folder, preserving the PluginsData folder for the RaceRoom track map."
             "4. Start SimHub and enable StatsPlus if prompted."
             ""
             "## Changes Since Last Release"
