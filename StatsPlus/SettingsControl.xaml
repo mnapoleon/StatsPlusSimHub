@@ -309,7 +309,9 @@
                                                             Background="Transparent" BorderThickness="0" Cursor="Hand">
                                                         <Button.Template>
                                                             <ControlTemplate TargetType="Button">
-                                                                <TextBlock x:Name="CarName" Text="{Binding Summary.CarModelDisplay}" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock x:Name="CarName" Text="{Binding Summary.CarModelDisplay}" TextTrimming="CharacterEllipsis"
+                                                                           FontFamily="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
+                                                                           FontSize="{Binding FontSize, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
                                                                 <ControlTemplate.Triggers>
                                                                     <Trigger Property="IsMouseOver" Value="True">
                                                                         <Setter TargetName="CarName" Property="TextDecorations" Value="Underline" />
